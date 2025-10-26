@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+      *,
+        *::before,
+        *::after {
+          box-sizing: border-box;
+        }
+        body {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+          height: 100%;
+          background-color: rgb(229, 217, 147);
+          padding: 12px;
+          gap: 12px;
+          margin: 0;
+          font-family: "Inter", sans-serif;
+        }
+        #outputMessage {
+          display: none;
+          /*grid-template-columns: repeat(auto-fit, minmax(100px, fit-content(200px)));*/
+          font-size: 8px;
+          line-height: 12px;
+          max-width: 100%;
+          gap: 8px;
+        }
+        #outputMessage.active {
+          display: grid;
+        }
+        .setListBtns {
+          font-family: "Inter", sans-serif;
+          margin: 0;
+          padding: 2px;
+          line-height: 12px;
+          font-size: 11px;
+          font-weight: 500;
+          color: #863DE2;
+          border-style: dashed;
+          border-width: 1px;
+          border-color: #863DE2;
+          box-sizing: border-box;
+        }
+        .setListBtns:hover {
+          background-color: #a16be2;
+          color: white;
+        }
+        .setListBtns:focus {
+          outline: none;
+          /*border-width: 3px;*/
+          box-shadow: inset 0 0 0 2px #863DE2;
+        }
+        .setListBtns:active {
+          background-color: #863DE2;
+          color: white;
+        }
+        #test {
+          max-width: 50%;
+        }
+        #sortBtn {
+          display: none;
+        }
+        #sortBtn.active {
+          display: block;
+        }
+    </style>
+  </head>
+<body>
+  <button id="test">Открыть выбор компонента</button>
+  <button id="sortBtn">Sort</button>
+  <div id="outputMessage"></div>
+
+  <script>
+    const outptMessage = document.getElementById('outputMessage');
+    const sortBtn = document.getElementById('sortBtn');
+    let isAscendingBtnNames = false;
+    document.getElementById('test').addEventListener('click', () => {
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'bigUIsize'
+        } 
+      }, '*');
+      outptMessage.classList.add('active');
+      sortBtn.classList.add('active');
+      document.getElementById('test').blur();
+    });
+    sortBtn.addEventListener('click', () => {
+      if (!isAscendingBtnNames) {
+        const container = document.getElementById('outputMessage');
+        // получаем все кнопки как массив
+        const buttons = Array.from(container.querySelectorAll('button'));
+        // сортируем по имени
+        buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
+        // очищаем контейнер и вставляем отсортированные обратно
+        container.innerHTML = '';
+        buttons.forEach(btn => container.appendChild(btn));
+        isAscendingBtnNames = true;
+      } else {
+        const container = document.getElementById('outputMessage');
+        // получаем все кнопки как массив
+        const buttons = Array.from(container.querySelectorAll('button'));
+        // сортируем по имени
+        buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
+        // очищаем контейнер и вставляем отсортированные обратно
+        container.innerHTML = '';
+        buttons.forEach(btn => container.appendChild(btn));
+        isAscendingBtnNames = false;
+      }
+    });
+    window.onmessage = (message) => {
+      const msg = message.data.pluginMessage;
+      const items = msg.length;
+      switch (msg.type) {
+        case "component-sets":
+          //outptMessage.textContent = msg.data.map(set => `${set.id} (${set.name} sets)`).join("\n");
+          const columns = Math.floor(Math.sqrt(msg.length));
+          //outptMessage.style.gridAutoFlow = 'column';
+          outptMessage.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+          msg.data.forEach(set => {
+            const btn = document.createElement('button');
+            btn.classList.add('setListBtns');
+            btn.textContent = `${set.name}`;
+            btn.dataset.id = set.id;
+            outptMessage.appendChild(btn);
+          });
+          break;
+      }
+    };
+
+
+    // пример массива, который ты уже получаешь из Figma
+  /*  const data = [
+      { name: "Footer" },
+      { name: "Header / Desktop" },
+      { name: "CTA Button / Red" },
+      { name: "Form / Input Field" },
+    ];
+
+    // сортируем массив по имени
+    data.sort((a, b) => a.name.localeCompare(b.name));
+
+    // очищаем контейнер и рендерим заново
+    const container = document.getElementById('buttons');
+    container.innerHTML = ''; // очистка
+
+    data.forEach(set => {
+      const btn = document.createElement('button');
+      btn.textContent = set.name;
+      container.appendChild(btn);
+    });*/
+
+
+
+
+   /* const container = document.getElementById('buttons');
+    // получаем все кнопки как массив
+    const buttons = Array.from(container.querySelectorAll('button'));
+    // сортируем по имени
+    buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
+    // очищаем контейнер и вставляем отсортированные обратно
+    container.innerHTML = '';
+    buttons.forEach(btn => container.appendChild(btn));*/
+
+ 
+  
+  /*const outptMessage = document.getElementById('outputMessage');
+  window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;      
+      switch (msg.type) {
+        case "info":
+          outptMessage.style.color = 'black';
+          outptMessage.textContent = msg.message + " " + JSON.stringify(msg.selection);
+          break;
+        case "variants":
+          outptMessage.style.color = 'black';
+          outptMessage.textContent = msg.message + " " + JSON.stringify(msg.variants);
+          console.log("Варианты для текущей инстанции:", msg.variants);
+          break;
+      }
+  };*/
+  /*window.onmessage = (event) => {
+    const msg = event.data.pluginMessage;
+
+    const { frameName, vectorName, width, height, x, y, vectorPaths, targetAspectRatio } = msg;
+
+    // Создаём SVG
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+
+    svg.setAttribute("width", width.toString());
+    svg.setAttribute("height", height.toString());
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+    // preserveAspectRatio из targetAspectRatio (если есть)
+    svg.setAttribute("preserveAspectRatio", targetAspectRatio || "xMidYMid meet");
+
+    // Рисуем пути
+    vectorPaths.forEach(d => {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "black"); // простой вариант
+      svg.appendChild(path);
+    });
+
+    const container = document.getElementById("container");
+    container.appendChild(svg);
+  };*/
+  /*window.onmessage = (event) => {
+  const message = event.data.pluginMessage;
+  
+  if (message) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", message.width);
+    svg.setAttribute("height", message.height);
+    svg.setAttribute("viewBox", `${message.x} ${message.y} ${message.width} ${message.height}`);
+    svg.setAttribute("preserveAspectRatio", message.preserveAspectRatio);
+    
+    // Создаем path для каждого векторного пути
+    message.vectorPaths.forEach(pathData => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", pathData);
+      
+      // Применяем цвет заливки
+      if (message.fill) {
+        path.setAttribute("fill", message.fill.color);
+        path.setAttribute("fill-opacity", message.fill.opacity);
+      } else {
+        path.setAttribute("fill", "none");
+      }
+      
+      // Применяем обводку
+      if (message.stroke) {
+        path.setAttribute("stroke", message.stroke.color);
+        path.setAttribute("stroke-opacity", message.stroke.opacity);
+        path.setAttribute("stroke-width", message.stroke.width);
+      }
+      
+      svg.appendChild(path);
+    });
+    
+    // Добавляем SVG в DOM или делаем что-то ещё
+    // document.body.appendChild(svg);
+    const container = document.getElementById("container");
+    container.appendChild(svg);
+  }
+};*/
+
+
+/*window.onmessage = (event) => {
+  const msg = event.data.pluginMessage;
+
+  const { 
+    frameName, 
+    vectorName, 
+    width, 
+    height, 
+    x, 
+    y, 
+    vectorPaths, 
+    preserveAspectRatio,
+    fill,
+    stroke
+  } = msg;
+
+  // Создаём SVG
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+
+  svg.setAttribute("width", width.toString());
+  svg.setAttribute("height", height.toString());
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("preserveAspectRatio", preserveAspectRatio || "xMidYMid meet");
+
+  // Рисуем пути
+  vectorPaths.forEach(d => {
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", d);
+    
+    // Применяем цвет заливки из Figma
+    if (fill) {
+      path.setAttribute("fill", fill.color);
+      if (fill.opacity < 1) {
+        path.setAttribute("fill-opacity", fill.opacity.toString());
+      }
+    } else {
+      path.setAttribute("fill", "black"); // fallback
+    }
+    
+    // Применяем обводку из Figma
+    if (stroke) {
+      path.setAttribute("stroke", stroke.color);
+      path.setAttribute("stroke-width", stroke.width.toString());
+      if (stroke.opacity < 1) {
+        path.setAttribute("stroke-opacity", stroke.opacity.toString());
+      }
+    }
+    
+    svg.appendChild(path);
+  });
+
+  const container = document.getElementById("container");
+  container.innerHTML = ""; // Очищаем предыдущий SVG
+  container.appendChild(svg);
+};*/
+
+
+</script>
+
+</body>
+</html>
