@@ -14,10 +14,8 @@ figma.on("run", async () => {
       console.log("Нашли сет:", node.id, node.name);
     }
     return isSet;
-  }) as ComponentSetNode[];
-  
-  console.log("Всего найдено сетов:", compSets.length);
-  
+  }) as ComponentSetNode[];  
+  console.log("Всего найдено сетов:", compSets.length);  
   // Проверяем каждый сет отдельно
   compSets.forEach((set, index) => {
     console.log(`Сет ${index}:`, {
@@ -57,6 +55,35 @@ figma.ui.onmessage = async (msg) => {
     }
   }
 }
+
+figma.on("selectionchange", async () => {
+  const selection = figma.currentPage.selection;
+  if (!selection.length) {
+    console.log("Blank click");
+    return;
+  }  
+  // Проверяем, что выбран ровно один элемент
+  if (selection.length === 1) {
+    const selNode = selection[0];    
+    // Проверяем, что у ноды есть componentProperties
+    if (selNode.type === "INSTANCE" && selNode.componentProperties) {
+      const variantPropNames = Object.entries(selNode.componentProperties)
+        .filter(([key, prop]) => prop.type === "VARIANT")
+        .map(([key]) => key);
+      
+      if (variantPropNames.length > 0) {
+        console.log(`У Instance есть VARIANT свойства: ${variantPropNames.join(", ")}`);
+      } else {
+        console.log(`Instance без VARIANT свойств`);
+      }
+    } else {
+      console.log(`Нода типа ${selNode.type} — не Instance или без componentProperties`);
+    }
+  }
+});
+
+
+
 /*(async () => {
   console.log("Плагин запустился!");
   await figma.loadAllPagesAsync();
