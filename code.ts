@@ -1,6 +1,6 @@
 
 
-figma.showUI(__html__, { width: 300, height: 100 });
+figma.showUI(__html__, { width: 90, height: 45 });
 
 figma.on("run", async () => {
   console.log("Плагин запустился!");
@@ -47,11 +47,10 @@ figma.on("run", async () => {
 console.log("Скрипт плагина загружен");
 
 figma.ui.onmessage = async (msg) => {
-  console.log("Получено сообщение:", msg);
-  
-  if (msg.type === "bigUIsize") {
+  console.log("Получено сообщение:", msg);  
+  if (msg.type === "newUIsize") {
     try {
-      figma.ui.resize(300, 500);
+      figma.ui.resize(msg.width, msg.height);
     } catch (error) {
       console.error("Ошибка:", error);
       figma.notify("Ошибка: " + error);

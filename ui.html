@@ -6,90 +6,262 @@
     <title>Document</title>
     <style>
       *,
-        *::before,
-        *::after {
-          box-sizing: border-box;
-        }
-        body {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          width: 100%;
-          height: 100%;
-          background-color: rgb(229, 217, 147);
-          padding: 12px;
-          gap: 12px;
-          margin: 0;
-          font-family: "Inter", sans-serif;
-        }
-        #outputMessage {
-          display: none;
-          /*grid-template-columns: repeat(auto-fit, minmax(100px, fit-content(200px)));*/
-          font-size: 8px;
-          line-height: 12px;
-          max-width: 100%;
-          gap: 8px;
-        }
-        #outputMessage.active {
-          display: grid;
-        }
-        .setListBtns {
-          font-family: "Inter", sans-serif;
-          margin: 0;
-          padding: 2px;
-          line-height: 12px;
-          font-size: 11px;
-          font-weight: 500;
-          color: #863DE2;
-          border-style: dashed;
-          border-width: 1px;
-          border-color: #863DE2;
-          box-sizing: border-box;
-        }
-        .setListBtns:hover {
-          background-color: #a16be2;
-          color: white;
-        }
-        .setListBtns:focus {
-          outline: none;
-          /*border-width: 3px;*/
-          box-shadow: inset 0 0 0 2px #863DE2;
-        }
-        .setListBtns:active {
-          background-color: #863DE2;
-          color: white;
-        }
-        #test {
-          max-width: 50%;
-        }
-        #sortBtn {
-          display: none;
-        }
-        #sortBtn.active {
-          display: block;
-        }
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }      
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /*width: 100%;
+        height: 100%;*/
+        width: fit-content;
+        height: fit-content;
+        /*min-width: 100%;
+        overflow: visible;*/
+        overflow: hidden;
+        background-color: rgb(229, 217, 147);
+        padding: 12px;
+        gap: 12px;
+        margin: 0;
+        font-family: "Inter", sans-serif;
+      }
+      #outputMessage {
+        display: none;
+        /*grid-template-columns: repeat(auto-fit, minmax(100px, fit-content(200px)));*/
+        font-size: 8px;
+        line-height: 12px;
+        width: fit-content; /* контейнер подстраивается под содержимое */
+        /*max-width: 100%;*/
+        gap: 8px;
+        padding: 12px;
+      }
+      #outputMessage.active {
+        display: grid;
+        /*max-width: 100%;*/
+      }
+      .setListBtns {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 2px;
+        line-height: 12px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #863DE2;
+        border-style: dashed;
+        border-width: 1px;
+        border-color: #863DE2;
+        box-sizing: border-box;
+      }
+      .setListBtns:hover {
+        background-color: #a16be2;
+        color: white;
+      }
+      .setListBtns:focus {
+        outline: none;
+        /*border-width: 3px;*/
+        box-shadow: inset 0 0 0 2px #863DE2;
+      }
+      .setListBtns:active {
+        background-color: #863DE2;
+        color: white;
+      }
+      #showSetsBtn {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 2px;
+        line-height: 12px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #863DE2;
+        border-style: dashed;
+        border-width: 1px;
+        border-color: #863DE2;
+        box-sizing: border-box;
+      }
+      #sortSetsBtn {
+        display: none;
+      }
+      #sortSetsBtn.active {
+        display: block;
+      }
     </style>
   </head>
 <body>
-  <button id="test">Открыть выбор компонента</button>
-  <button id="sortBtn">Sort</button>
+  <button id="showSetsBtn">Show sets</button>
+  <button id="sortSetsBtn">Sort</button>
   <div id="outputMessage"></div>
 
   <script>
     const outptMessage = document.getElementById('outputMessage');
-    const sortBtn = document.getElementById('sortBtn');
+    const sortSetsBtn = document.getElementById('sortSetsBtn');
     let isAscendingBtnNames = false;
-    document.getElementById('test').addEventListener('click', () => {
+
+    document.getElementById('showSetsBtn').addEventListener('click', () => {
+      outptMessage.classList.add('active');
+      sortSetsBtn.classList.add('active');
+      document.getElementById('showSetsBtn').blur();
+      let body = document.body;
+      //let style = getComputedStyle(body);
+      //let verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      let newBodyHeight = body.scrollHeight;
+      //let newBodyHeight = body.offsetHeight;
+      //let newBodyHeight = body.scrollHeight + (body.style.padding*2);
+      let newBodyWidth = body.scrollWidth;
+      //let newBodyWidth = body.offsetWidth;
+      //let newBodyWidth = parseFloat(style.width);
+      //let newBodyHeight = parseFloat(style.height);
+      console.log(newBodyWidth, newBodyHeight);
       parent.postMessage({ 
-        pluginMessage: { 
-          type: 'bigUIsize'
+        pluginMessage: {
+          type: 'newUIsize',
+          height: newBodyHeight,
+          width: newBodyWidth
         } 
       }, '*');
-      outptMessage.classList.add('active');
-      sortBtn.classList.add('active');
-      document.getElementById('test').blur();
     });
-    sortBtn.addEventListener('click', () => {
+
+    /*document.getElementById('showSetsBtn').addEventListener('click', () => {
+      outptMessage.classList.add('active');
+      sortSetsBtn.classList.add('active');
+      document.getElementById('showSetsBtn').blur();
+      
+      // Даём время на рендер после добавления классов
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const body = document.body;
+          const style = getComputedStyle(body);
+          
+          const paddingTop = parseFloat(style.paddingTop) || 0;
+          const paddingBottom = parseFloat(style.paddingBottom) || 0;
+          const paddingLeft = parseFloat(style.paddingLeft) || 0;
+          const paddingRight = parseFloat(style.paddingRight) || 0;
+          
+          const newBodyHeight = body.scrollHeight + paddingTop + paddingBottom;
+          const newBodyWidth = body.scrollWidth + paddingLeft + paddingRight;
+          
+          console.log('Размеры:', newBodyWidth, newBodyHeight);
+          console.log('Padding:', { paddingTop, paddingBottom, paddingLeft, paddingRight });
+          
+          parent.postMessage({ 
+            pluginMessage: {
+              type: 'newUIsize',
+              height: newBodyHeight,
+              width: newBodyWidth
+            } 
+          }, '*');
+        });
+      });
+    });*/
+
+    /*document.getElementById('showSetsBtn').addEventListener('click', () => {
+      outptMessage.classList.add('active');
+      sortSetsBtn.classList.add('active');
+      document.getElementById('showSetsBtn').blur();      
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const body = document.body;
+          const html = document.documentElement;          
+          // clientHeight/clientWidth - это внутренняя область С padding, но БЕЗ scrollbar
+          // scrollHeight/scrollWidth - полная высота контента          
+          // Используем максимум между видимой областью и полным контентом
+          const newBodyHeight = Math.max(body.scrollHeight, html.scrollHeight);
+          const newBodyWidth = Math.max(body.scrollWidth, html.scrollWidth);
+          
+          console.log('Размеры:', newBodyWidth, newBodyHeight);
+          
+          parent.postMessage({ 
+            pluginMessage: {
+              type: 'newUIsize',
+              height: newBodyHeight,
+              width: newBodyWidth
+            } 
+          }, '*');
+        });
+      });
+    });*/
+
+    /*document.getElementById('showSetsBtn').addEventListener('click', () => {
+      outptMessage.classList.add('active');
+      sortSetsBtn.classList.add('active');
+      document.getElementById('showSetsBtn').blur();
+      
+      requestAnimationFrame(() => {
+        // Сбрасываем ограничения размера
+        document.body.style.height = 'auto';
+        document.body.style.width = 'auto';
+        
+        requestAnimationFrame(() => {
+          //const newBodyHeight = document.body.scrollHeight;
+          //const newBodyWidth = document.body.scrollWidth;
+          const body = document.body;
+          const style = getComputedStyle(body);
+          const paddingTop = parseFloat(style.paddingTop) || 0;
+          const paddingBottom = parseFloat(style.paddingBottom) || 0;
+          const paddingLeft = parseFloat(style.paddingLeft) || 0;
+          const paddingRight = parseFloat(style.paddingRight) || 0;
+          
+          const newBodyHeight = body.scrollHeight + paddingTop + paddingBottom;
+          const newBodyWidth = body.scrollWidth + paddingLeft + paddingRight;
+          
+          console.log('Размеры:', newBodyWidth, newBodyHeight);
+          
+          parent.postMessage({ 
+            pluginMessage: {
+              type: 'newUIsize',
+              height: newBodyHeight,
+              width: newBodyWidth
+            } 
+          }, '*');
+        });
+      });
+    });*/
+
+    /*document.getElementById('showSetsBtn').addEventListener('click', () => {
+      outptMessage.classList.add('active');
+      sortSetsBtn.classList.add('active');
+      document.getElementById('showSetsBtn').blur();
+      
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          // Сохраняем текущие стили
+          const htmlStyle = document.documentElement.style.cssText;
+          const bodyStyle = document.body.style.cssText;
+          
+          // Временно убираем все ограничения
+          document.documentElement.style.width = 'auto';
+          document.documentElement.style.height = 'auto';
+          document.documentElement.style.overflow = 'visible';
+          document.body.style.width = 'auto';
+          document.body.style.height = 'auto';
+          document.body.style.overflow = 'visible';
+          
+          // Форсируем reflow
+          document.body.offsetHeight;
+          
+          // Теперь измеряем реальные размеры контента
+          const newBodyHeight = document.body.scrollHeight;
+          const newBodyWidth = document.body.scrollWidth;
+          
+          console.log('Размеры:', newBodyWidth, newBodyHeight);
+          
+          // Возвращаем стили обратно
+          document.documentElement.style.cssText = htmlStyle;
+          document.body.style.cssText = bodyStyle;
+          
+          parent.postMessage({ 
+            pluginMessage: {
+              type: 'newUIsize',
+              height: newBodyHeight,
+              width: newBodyWidth
+            } 
+          }, '*');
+        });
+      });
+    });*/
+
+    sortSetsBtn.addEventListener('click', () => {
       if (!isAscendingBtnNames) {
         const container = document.getElementById('outputMessage');
         // получаем все кнопки как массив
