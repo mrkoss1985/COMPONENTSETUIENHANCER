@@ -1,6 +1,6 @@
 
 
-figma.showUI(__html__, { width: 90, height: 45 });
+figma.showUI(__html__, { width: 400, height: 56 });
 
 figma.on("run", async () => {
   console.log("Плагин запустился!");
@@ -44,14 +44,26 @@ figma.on("run", async () => {
 });
 console.log("Скрипт плагина загружен");
 
+let isNewUIsize = false;
 figma.ui.onmessage = async (msg) => {
   console.log("Получено сообщение:", msg);  
   if (msg.type === "newUIsize") {
-    try {
-      figma.ui.resize(msg.width, msg.height);
-    } catch (error) {
-      console.error("Ошибка:", error);
-      figma.notify("Ошибка: " + error);
+    if (!isNewUIsize) {
+      try {
+        figma.ui.resize(msg.width, msg.height);
+      } catch (error) {
+        console.error("Ошибка:", error);
+        figma.notify("Ошибка: " + error);
+      }
+      isNewUIsize = true;
+    } else {
+      try {
+        figma.ui.resize(400, 56);
+      } catch (error) {
+        console.error("Ошибка:", error);
+        figma.notify("Ошибка: " + error);
+      }
+      isNewUIsize = false;
     }
   }
 }
