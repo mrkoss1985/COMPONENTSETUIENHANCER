@@ -6,24 +6,22 @@ figma.on("run", async () => {
   console.log("Плагин запустился!");
   await figma.loadAllPagesAsync();
   console.log("Страницы загружены!");
-  figma.notify("Все страницы загружены!");
+  figma.notify("Все страницы загружены!", { timeout: 500 });
   console.log("Начинаем поиск...");
   const compSets = figma.root.findAll(node => {
-    const isSet = node.type === "COMPONENT_SET";
-    if (isSet) {
-      console.log("Нашли сет:", node.id, node.name);
-    }
+    const isSet = node.type === "COMPONENT_SET";    
     return isSet;
   }) as ComponentSetNode[];  
-  console.log("Всего найдено сетов:", compSets.length);  
+  console.log("Всего найдено сетов:", compSets.length);
+  figma.notify(`Found ${compSets.length} sets`, { timeout: 500 });
   // Проверяем каждый сет отдельно
-  compSets.forEach((set, index) => {
+  /*compSets.forEach((set, index) => {
     console.log(`Сет ${index}:`, {
       id: set.id,
       name: set.name,
       type: set.type
     });
-  });
+  });*/
   try {      
     console.log("Маппим данные...");
     const simplified = compSets.map(set => ({
@@ -66,30 +64,47 @@ figma.ui.onmessage = async (msg) => {
       isNewUIsize = false;
     }
   }
+
+  if (msg.type === 'search-node-by-id') {
+    const nodeId = msg.id;
+    const searchNodeById = figma.getNodeByIdAsync(nodeId);
+    searchNodeById.then((node) => {
+      if (node?.type === 'COMPONENT_SET') {
+        console.log('Found set:', node.name, ', id:', node.id);
+        figma.ui.postMessage({
+          type: 'search-result-for-set',
+          id: node.id,
+          name: node.name
+        });
+      }
+    });
+  }
 }
 
 figma.on("selectionchange", async () => {
   const selection = figma.currentPage.selection;
   if (!selection.length) {
-    console.log("Blank click");
+    figma.notify("Blank click", { timeout: 500 });
     return;
-  }  
-  // Проверяем, что выбран ровно один элемент
+  }
   if (selection.length === 1) {
-    const selNode = selection[0];    
-    // Проверяем, что у ноды есть componentProperties
-    if (selNode.type === "INSTANCE" && selNode.componentProperties) {
-      const variantPropNames = Object.entries(selNode.componentProperties)
-        .filter(([key, prop]) => prop.type === "VARIANT")
-        .map(([key]) => key);
-      
-      if (variantPropNames.length > 0) {
-        console.log(`У Instance есть VARIANT свойства: ${variantPropNames.join(", ")}`);
-      } else {
-        console.log(`Instance без VARIANT свойств`);
-      }
+    const selNode = selection[0];
+    if (selNode.type === "INSTANCE") {
+      selNode.getMainComponentAsync().then((maincomponent) => {
+        if (maincomponent) {
+          const parentSet = maincomponent.parent;
+          if (parentSet) {
+            console.log("ParentSet:", parentSet.name, ", id:", parentSet.id);
+            figma.ui.postMessage({
+              type: "parentSetOfSelectedInstance",
+              parentSetId: parentSet.id,
+              parentSetName: parentSet.name
+            });
+          }
+        }
+      })
     } else {
-      console.log(`Нода типа ${selNode.type} — не Instance или без componentProperties`);
+      figma.notify(`Selected ${selNode.type}`, { timeout: 500 });
     }
   }
 });

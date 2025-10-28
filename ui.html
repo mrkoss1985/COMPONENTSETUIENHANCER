@@ -78,7 +78,7 @@
         background-color: #863DE2;
         color: white;
       }
-      #showSetsBtn, #sortSetsBtn {
+      #showSetsBtn, #sortSetsBtn, #selectedParentSetOfInstanceBtn {
         font-family: "Inter", sans-serif;
         margin: 0;
         padding: 8px;
@@ -96,12 +96,19 @@
       }
       #sortSetsBtn.active {
         display: block;
-      }      
+      }
+      #selectedParentSetOfInstanceBtn {
+        display: none;
+      }
+      #selectedParentSetOfInstanceBtn.active {
+        display: block;
+      }
       .searchInput {
         font-family: "Inter", sans-serif;
         margin: 0;
         padding: 8px;
         height: 32px;
+        width: 80px;
         font-size: 11px;
         font-weight: 500;
         color: #863DE2;
@@ -117,6 +124,34 @@
       #searchMenu {
         display: flex;
       }
+      .searchResForSet {
+        display: none;
+        position: absolute;
+        inset: 56px 4px 0 0;
+        background-color: #fff;
+        margin: 0; /* Центрирование по вертикали и горизонтали */
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%; /* Можно задать фиксированную ширину */
+        max-height: 70%; /* Чтобы был скролл, если контента много */
+        overflow-y: auto; /* Вертикальный скролл */
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      }
+      .searchResForSet.active {
+        display: grid;
+      }
+      /* Кнопка закрытия */
+      .close-btn {
+        position: relative;
+        font-size: 28px;
+        font-weight: bold;
+        color: black;
+        cursor: pointer;
+      }
+      .close-btn:hover {
+        color: red;
+      }
+      
     </style>
   </head>
 <body>
@@ -124,39 +159,94 @@
     <button id="showSetsBtn">Show sets</button>
     <div id="searchMenu">
       <button id="sortSetsBtn">Sort</button>
-      <input id="searchInput" type="text" value="" placeholder="Search set by name"  autocomplete="off" class="searchInput" />
+      <input id="searchInput" type="text" value="" placeholder="Search set"  autocomplete="off" class="searchInput" spellcheck="false" />
+      <button id="selectedParentSetOfInstanceBtn"></button>
     </div>
   </div>
   <div id="outputMessage"></div>
+  <div id="searchResForSet" class="searchResForSet">
+    <span id="searchResforSetText"></span>
+    <button id="clsBtn" class="close-btn">Close</button>
+  </div>
 
   <script>
     const outptMessage = document.getElementById('outputMessage');
     const sortSetsBtn = document.getElementById('sortSetsBtn');
     const searchInput = document.getElementById('searchInput');
+    const selParSetOfInstBtn = document.getElementById('selectedParentSetOfInstanceBtn');
+    const searchResForSet = document.getElementById('searchResForSet');
+    const searchResforSetText = document.getElementById('searchResforSetText');
+    const closeBtn = document.querySelector(".close-btn");
     let isAscendingBtnNames = false;
     let isOutpMessageActive = false;
+
+    closeBtn.onclick = () => {
+      searchResForSet.style.display = "none";
+    }
+
+    function setListBtnClickToSearchSetById(event, setId) {
+      if (!setId) {
+        console.warn('Нет id для поиска ноды!');
+        return;
+      }
+      // Можно дополнительно проверить, что элемент действительно кнопка
+      const btn = event.currentTarget; // текущая кнопка, на которую кликнули
+      if (!(btn instanceof HTMLButtonElement)) {
+        console.warn('Событие не от кнопки:', btn);
+        return;
+      }
+      // Устанавливаем фокус на кнопку
+      btn.focus();
+      parent.postMessage({
+        pluginMessage: { 
+          type: 'search-node-by-id',
+          id: setId
+        }
+      }, '*');
+    };
+    
+
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
       const items = msg.length;
       switch (msg.type) {
         case "component-sets":
-          //outptMessage.textContent = msg.data.map(set => `${set.id} (${set.name} sets)`).join("\n");
-          //const columns = Math.floor(Math.sqrt(msg.length));
-          //outptMessage.style.gridAutoFlow = 'column';
           outptMessage.style.gridTemplateColumns = `repeat(2, 1fr)`;
           msg.data.forEach(set => {
             const btn = document.createElement('button');
             btn.classList.add('setListBtns');
             btn.textContent = `${set.name}`;
             btn.dataset.id = set.id;
+            btn.id = set.id;
+            btn.addEventListener('click', (event) => {setListBtnClickToSearchSetById(event, set.id)});
             outptMessage.appendChild(btn);
           });
           break;
+        case "parentSetOfSelectedInstance":
+          switch (outptMessage.classList.contains('active')) {
+            case false:
+              selParSetOfInstBtn.textContent = `${msg.parentSetName}`;
+              selParSetOfInstBtn.dataset.id = msg.parentSetId;
+              selParSetOfInstBtn.classList.add('active');
+              break;
+            case true:
+              selParSetOfInstBtn.classList.remove('active');
+              selParSetOfInstBtn.textContent = '';
+              selParSetOfInstBtn.dataset.id = '';
+              const buttons = Array.from(outptMessage.querySelectorAll('button'));
+              const target = buttons.find(btn => btn.dataset.id === msg.parentSetId);
+              if (target) { target.focus(); };
+              break;
+          }
+          break;
+        case "search-result-for-set":
+          searchResForSet.classList.add('active');
+          searchResforSetText.textContent = `Found set: ${msg.name}, id: ${msg.id}`;
+          break;
+
       }
     };
-
-    
 
     searchInput.addEventListener("input", (event) => {
       const buttons = Array.from(outptMessage.querySelectorAll('button'));
@@ -190,9 +280,6 @@
       }, '*');
     });
 
-    
-    
-
     sortSetsBtn.addEventListener('click', () => {
       if (!isAscendingBtnNames) {
         const container = document.getElementById('outputMessage');
@@ -214,56 +301,13 @@
     });
     
 
-    // пример массива, который ты уже получаешь из Figma
-  /*  const data = [
-      { name: "Footer" },
-      { name: "Header / Desktop" },
-      { name: "CTA Button / Red" },
-      { name: "Form / Input Field" },
-    ];
+    
 
-    // сортируем массив по имени
-    data.sort((a, b) => a.name.localeCompare(b.name));
-
-    // очищаем контейнер и рендерим заново
-    const container = document.getElementById('buttons');
-    container.innerHTML = ''; // очистка
-
-    data.forEach(set => {
-      const btn = document.createElement('button');
-      btn.textContent = set.name;
-      container.appendChild(btn);
-    });*/
-
-
-
-
-   /* const container = document.getElementById('buttons');
-    // получаем все кнопки как массив
-    const buttons = Array.from(container.querySelectorAll('button'));
-    // сортируем по имени
-    buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
-    // очищаем контейнер и вставляем отсортированные обратно
-    container.innerHTML = '';
-    buttons.forEach(btn => container.appendChild(btn));*/
+   
 
  
   
-  /*const outptMessage = document.getElementById('outputMessage');
-  window.onmessage = (event) => {
-      const msg = event.data.pluginMessage;      
-      switch (msg.type) {
-        case "info":
-          outptMessage.style.color = 'black';
-          outptMessage.textContent = msg.message + " " + JSON.stringify(msg.selection);
-          break;
-        case "variants":
-          outptMessage.style.color = 'black';
-          outptMessage.textContent = msg.message + " " + JSON.stringify(msg.variants);
-          console.log("Варианты для текущей инстанции:", msg.variants);
-          break;
-      }
-  };*/
+  
   /*window.onmessage = (event) => {
     const msg = event.data.pluginMessage;
 
@@ -292,6 +336,8 @@
     const container = document.getElementById("container");
     container.appendChild(svg);
   };*/
+
+
   /*window.onmessage = (event) => {
   const message = event.data.pluginMessage;
   
