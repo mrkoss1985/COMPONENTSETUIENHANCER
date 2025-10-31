@@ -1,443 +1,247 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }      
-      body {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        /*width: 100%;
-        height: 100%;*/
-        /*width: fit-content;*/
-        height: fit-content;
-        /*min-width: 100%;
-        overflow: visible;*/
-        overflow: hidden;
-        background-color: rgb(229, 217, 147);
-        padding: 12px;
-        gap: 12px;
-        margin: 0;
-        font-family: "Inter", sans-serif;
-      }
-      #mainMenu {
-        display: flex;
-        flex-direction: row;
-        align-items: start;
-        padding: 0;
-        gap: 12px;
-        /*width: 100%;
-        height: 100%;*/
-        width: fit-content;
-        height: fit-content;
-      }
-      #outputMessage {
-        display: none;
-        /*grid-template-columns: repeat(auto-fit, minmax(100px, fit-content(200px)));*/
-        font-size: 8px;
-        line-height: 12px;
-        width: 100%;
-        gap: 8px;
-        padding: 0;
-      }
-      #outputMessage.active {
-        display: grid;
-      }
-      .setListBtns {
-        display: block;
-        font-family: "Inter", sans-serif;
-        margin: 0;
-        padding: 8px;
-        height: 32px;
-        width: 100%;
-        font-size: 11px;
-        font-weight: 500;
-        color: #863DE2;
-        border-style: dashed;
-        border-width: 1px;
-        border-color: #863DE2;
-        box-sizing: border-box;
-      }
-      .setListBtns:hover {
-        background-color: #a16be2;
-        color: white;
-      }
-      .setListBtns:focus {
-        outline: none;
-        /*border-width: 3px;*/
-        box-shadow: inset 0 0 0 2px #863DE2;
-      }
-      .setListBtns:active {
-        background-color: #863DE2;
-        color: white;
-      }
-      #showSetsBtn, #sortSetsBtn, #selectedParentSetOfInstanceBtn {
-        font-family: "Inter", sans-serif;
-        margin: 0;
-        padding: 8px;
-        height: 32px;
-        font-size: 11px;
-        font-weight: 500;
-        color: #863DE2;
-        border-style: dashed;
-        border-width: 1px;
-        border-color: #863DE2;
-        box-sizing: border-box;
-      }
-      #sortSetsBtn {
-        display: none;
-      }
-      #sortSetsBtn.active {
-        display: block;
-      }
-      #selectedParentSetOfInstanceBtn {
-        display: none;
-      }
-      #selectedParentSetOfInstanceBtn.active {
-        display: block;
-      }
-      .searchInput {
-        font-family: "Inter", sans-serif;
-        margin: 0;
-        padding: 8px;
-        height: 32px;
-        width: 80px;
-        font-size: 11px;
-        font-weight: 500;
-        color: #863DE2;
-        border-style: dashed;
-        border-width: 1px;
-        border-color: #863DE2;
-        outline: none;
-        text-align: start;
-      }
-      .searchInput:focus {
-        box-shadow: inset 0 0 0 2px #863DE2;
-      }
-      #searchMenu {
-        display: flex;
-      }
-      .searchResForSet {
-        display: none;
-        position: absolute;
-        inset: 56px 4px 0 0;
-        background-color: #fff;
-        margin: 0; /* Центрирование по вертикали и горизонтали */
-        padding: 20px;
-        border-radius: 8px;
-        width: 90%; /* Можно задать фиксированную ширину */
-        max-height: 70%; /* Чтобы был скролл, если контента много */
-        overflow-y: auto; /* Вертикальный скролл */
-        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-      }
-      .searchResForSet.active {
-        display: grid;
-      }
-      /* Кнопка закрытия */
-      .close-btn {
-        position: relative;
-        font-size: 28px;
-        font-weight: bold;
-        color: black;
-        cursor: pointer;
-      }
-      .close-btn:hover {
-        color: red;
-      }
-      
-    </style>
-  </head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component set UI enhancer</title>
+</head>
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }      
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    height: 100%;
+    /*overflow-y: scroll; /* скроллбар всегда виден */
+    /*overflow-x: hidden; /* горизонтальный скрыт */
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;    
+    scrollbar-gutter: stable; /* резервирует место под скроллбар */
+    /*overflow: visible;
+    overflow: hidden;*/
+    background-color: #ffffff;
+    padding: 0;
+    /*padding-right: 20px;*/
+    gap: 0;
+    margin: 0;
+    font-family: "Inter", sans-serif;
+  }
+  header {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 12px;
+    gap: 0;
+    margin: 0;
+    width: 100%;
+    height: 64px;
+  }
+  .setBtnSection {
+    display: none;
+    background-color: #E4E9EE;
+    grid-template-columns: repeat(2, 1fr);
+    position: relative;
+    width: 100%;
+    height: fit-content;
+    padding: 12px;
+    gap: 12px;
+  }
+  .setBtnSection.active {
+    display: grid;
+    transition: all 0.3s ease;
+  }
+  #setCount {
+    display: none;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+  #progressText {
+    display: flex;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+  .expandUIBtn {
+    position: absolute;
+    inset: 20px 452px;
+    margin:0;
+    padding: 0;
+    border: none;
+    width: 24px;
+    height: 24px;
+    background-color: transparent;
+    cursor: pointer;
+  }
+  /* ----- Переменные для состояний expandUIBtn ----- */
+  /* Все SVG по умолчанию скрыты */
+  .expandUIBtn .expandUI {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+  /* --- Состояния для переменной false --- */
+  .expandUIBtn:not(.active) .icon-false-default { display: block; }
+  .expandUIBtn:not(.active):hover .icon-false-default { display: none; }
+  .expandUIBtn:not(.active):hover .icon-false-hover { display: block; }
+
+  /* --- Состояния для переменной true --- */
+  .expandUIBtn.active .icon-true-default { display: block; }
+  .expandUIBtn.active:hover .icon-true-default { display: none; }
+  .expandUIBtn.active:hover .icon-true-hover { display: block; }
+  /* ----- Переменные для состояний expandUIBtn ----- */
+
+  .setListBtns {
+    display: flex;
+    background-color: white;
+    position: relative;
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 12px 8px 12px 8px;
+    height: 40px;
+    width: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #000000;
+    border: 1px solid #ffffff;
+    box-sizing: border-box;
+  }
+  .setListBtns:hover {
+    border: 1px solid #9747FF;
+    border-style: dashed;
+    color: #9747FF;
+  }
+  .setListBtns:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+</style>
 <body>
-  <div id="mainMenu">
-    <button id="showSetsBtn">Show sets</button>
-    <div id="searchMenu">
-      <button id="sortSetsBtn">Sort</button>
-      <input id="searchInput" type="text" value="" placeholder="Search set"  autocomplete="off" class="searchInput" spellcheck="false" />
-      <button id="selectedParentSetOfInstanceBtn"></button>
-    </div>
-  </div>
-  <div id="outputMessage"></div>
-  <div id="searchResForSet" class="searchResForSet">
-    <span id="searchResforSetText"></span>
-    <button id="clsBtn" class="close-btn">Close</button>
-  </div>
-
+  <header>
+    <p id="progressText">Pages are loading to plugin</p>
+    <p id="setCount">Component sets found:<span id="setCountInfo"></span></p>
+    <button id="expandUI" class="expandUIBtn" onclick="evtLstnrExpandUIBtn(this)">
+      <svg class="expandUI icon-false-default" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.15481 20.8452C3.37379 21.0642 3.74543 21.0172 4.4888 20.9243L9.16849 20.3393C10.2864 20.1996 10.8459 20.1301 10.9741 19.7563C11.1258 19.3142 10.6324 18.7809 10.1351 18.3324C9.78212 18.0141 9.60564 17.855 9.37598 17.7923C9.14631 17.7296 8.91267 17.7773 8.44539 17.8725C7.59186 18.0464 6.52916 18.2195 6.15481 17.8452C5.78047 17.4708 5.95358 16.4081 6.12752 15.5546C6.22275 15.0873 6.27036 14.8537 6.20769 14.624C6.14502 14.3944 5.98586 14.2179 5.66756 13.8649C5.21905 13.3676 4.68581 12.8742 4.24368 13.0259C3.86987 13.1541 3.80041 13.7136 3.66067 14.8315L3.07571 19.5112C2.98279 20.2546 2.93583 20.6262 3.15481 20.8452Z" fill="#1E1E1E"/>
+        <path d="M20.8452 3.15481C20.6262 2.93583 20.2546 2.98279 19.5112 3.07571L14.8315 3.66067C13.7136 3.80041 13.1541 3.86987 13.0259 4.24368C12.8742 4.68581 13.3676 5.21905 13.8649 5.66756C14.2179 5.98586 14.3944 6.14502 14.624 6.20769C14.8537 6.27036 15.0873 6.22275 15.5546 6.12752C16.4081 5.95358 17.4708 5.78047 17.8452 6.15481C18.2195 6.52916 18.0464 7.59186 17.8725 8.44539C17.7773 8.91267 17.7296 9.14631 17.7923 9.37598C17.855 9.60564 18.0141 9.78212 18.3324 10.1351C18.781 10.6324 19.3142 11.1258 19.7563 10.9741C20.1301 10.8459 20.1996 10.2864 20.3393 9.16849L20.9243 4.4888C21.0172 3.74543 21.0642 3.37379 20.8452 3.15481Z" fill="#1E1E1E"/>
+      </svg>
+      <svg class="expandUI icon-false-hover" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="2" fill="white"/>
+        <path d="M3.15487 20.8452C3.37385 21.0642 3.74549 21.0173 4.48886 20.9243L9.16855 20.3394C10.2865 20.1996 10.846 20.1302 10.9742 19.7564C11.1258 19.3143 10.6325 18.781 10.1351 18.3325C9.78218 18.0142 9.6057 17.855 9.37604 17.7924C9.14637 17.7297 8.91273 17.7773 8.44545 17.8725C7.59192 18.0465 6.52922 18.2196 6.15487 17.8452C5.78053 17.4709 5.95364 16.4082 6.12758 15.5547C6.22281 15.0874 6.27042 14.8538 6.20775 14.6241C6.14508 14.3944 5.98593 14.2179 5.66762 13.865C5.21911 13.3676 4.68587 12.8743 4.24374 13.0259C3.86993 13.1542 3.80047 13.7137 3.66073 14.8316L3.07577 19.5113C2.98285 20.2546 2.9359 20.6263 3.15487 20.8452Z" fill="#9747FF"/>
+        <path d="M20.8452 3.15487C20.6263 2.9359 20.2546 2.98285 19.5113 3.07577L14.8316 3.66073C13.7137 3.80047 13.1542 3.86993 13.0259 4.24374C12.8743 4.68587 13.3676 5.21911 13.865 5.66762C14.2179 5.98593 14.3944 6.14508 14.6241 6.20775C14.8538 6.27042 15.0874 6.22281 15.5547 6.12758C16.4082 5.95364 17.4709 5.78053 17.8452 6.15487C18.2196 6.52922 18.0465 7.59192 17.8725 8.44545C17.7773 8.91273 17.7297 9.14637 17.7924 9.37604C17.855 9.6057 18.0142 9.78218 18.3325 10.1351C18.781 10.6325 19.3143 11.1258 19.7564 10.9742C20.1302 10.846 20.1996 10.2865 20.3394 9.16855L20.9243 4.48886C21.0173 3.74549 21.0642 3.37385 20.8452 3.15487Z" fill="#9747FF"/>
+      </svg>
+      <svg class="expandUI icon-true-default" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13.1548 10.8452C13.3737 11.0642 13.7454 11.0172 14.4887 10.9243L19.1684 10.3393C20.2863 10.1996 20.8458 10.1301 20.9741 9.75633C21.1257 9.3142 20.6324 8.78096 20.135 8.33245C19.7821 8.01415 19.6056 7.85499 19.3759 7.79232C19.1463 7.72965 18.9126 7.77727 18.4453 7.87249C17.5918 8.04643 16.5291 8.21954 16.1548 7.8452C15.7804 7.47085 15.9535 6.40815 16.1275 5.55462C16.2227 5.08734 16.2703 4.8537 16.2076 4.62404C16.145 4.39437 15.9858 4.21789 15.6675 3.86493C15.219 3.36759 14.6858 2.87424 14.2436 3.02586C13.8698 3.15412 13.8004 3.71362 13.6606 4.83153L13.0757 9.51121C12.9827 10.2546 12.9358 10.6262 13.1548 10.8452Z" fill="#1E1E1E"/>
+        <path d="M10.8451 13.1548C10.6262 12.9358 10.2545 12.9828 9.51115 13.0757L4.83147 13.6607C3.71356 13.8004 3.15406 13.8699 3.0258 14.2437C2.87418 14.6858 3.36753 15.2191 3.86487 15.6676C4.21783 15.9859 4.39431 16.145 4.62398 16.2077C4.85364 16.2704 5.08728 16.2228 5.55456 16.1275C6.40809 15.9536 7.47079 15.7805 7.84514 16.1548C8.21948 16.5292 8.04637 17.5919 7.87243 18.4454C7.7772 18.9127 7.72959 19.1463 7.79226 19.376C7.85493 19.6057 8.01409 19.7821 8.33239 20.1351C8.7809 20.6324 9.31414 21.1258 9.75627 20.9742C10.1301 20.8459 10.1995 20.2864 10.3393 19.1685L10.9242 14.4888C11.0172 13.7454 11.0641 13.3738 10.8451 13.1548Z" fill="#1E1E1E"/>
+      </svg>
+      <svg class="expandUI icon-true-hover" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13.1548 10.8452C13.3737 11.0642 13.7454 11.0172 14.4887 10.9243L19.1684 10.3393C20.2863 10.1996 20.8458 10.1301 20.9741 9.75633C21.1257 9.3142 20.6324 8.78096 20.135 8.33245C19.7821 8.01415 19.6056 7.85499 19.3759 7.79232C19.1463 7.72965 18.9126 7.77727 18.4453 7.87249C17.5918 8.04643 16.5291 8.21954 16.1548 7.8452C15.7804 7.47085 15.9535 6.40815 16.1275 5.55462C16.2227 5.08734 16.2703 4.8537 16.2076 4.62404C16.145 4.39437 15.9858 4.21789 15.6675 3.86493C15.219 3.36759 14.6858 2.87424 14.2436 3.02586C13.8698 3.15412 13.8004 3.71362 13.6606 4.83153L13.0757 9.51121C12.9827 10.2546 12.9358 10.6262 13.1548 10.8452Z" fill="#9747FF"/>
+        <path d="M10.8451 13.1548C10.6262 12.9358 10.2545 12.9828 9.51115 13.0757L4.83147 13.6607C3.71356 13.8004 3.15406 13.8699 3.0258 14.2437C2.87418 14.6858 3.36753 15.2191 3.86487 15.6676C4.21783 15.9859 4.39431 16.145 4.62398 16.2077C4.85364 16.2704 5.08728 16.2228 5.55456 16.1275C6.40809 15.9536 7.47079 15.7805 7.84514 16.1548C8.21948 16.5292 8.04637 17.5919 7.87243 18.4454C7.7772 18.9127 7.72959 19.1463 7.79226 19.376C7.85493 19.6057 8.01409 19.7821 8.33239 20.1351C8.7809 20.6324 9.31414 21.1258 9.75627 20.9742C10.1301 20.8459 10.1995 20.2864 10.3393 19.1685L10.9242 14.4888C11.0172 13.7454 11.0641 13.3738 10.8451 13.1548Z" fill="#9747FF"/>
+      </svg>
+    </button>
+  </header>
   <script>
-    const outptMessage = document.getElementById('outputMessage');
-    const sortSetsBtn = document.getElementById('sortSetsBtn');
-    const searchInput = document.getElementById('searchInput');
-    const selParSetOfInstBtn = document.getElementById('selectedParentSetOfInstanceBtn');
-    const searchResForSet = document.getElementById('searchResForSet');
-    const searchResforSetText = document.getElementById('searchResforSetText');
-    const closeBtn = document.querySelector(".close-btn");
-    let isAscendingBtnNames = false;
-    let isOutpMessageActive = false;
 
-    closeBtn.onclick = () => {
-      searchResForSet.style.display = "none";
-    }
-
-    function setListBtnClickToSearchSetById(event, setId) {
-      if (!setId) {
-        console.warn('Нет id для поиска ноды!');
-        return;
-      }
-      // Можно дополнительно проверить, что элемент действительно кнопка
-      const btn = event.currentTarget; // текущая кнопка, на которую кликнули
-      if (!(btn instanceof HTMLButtonElement)) {
-        console.warn('Событие не от кнопки:', btn);
-        return;
-      }
-      // Устанавливаем фокус на кнопку
-      btn.focus();
-      parent.postMessage({
-        pluginMessage: { 
-          type: 'search-node-by-id',
-          id: setId
-        }
-      }, '*');
-    };
+    const progressText = document.getElementById('progressText');
+    const setCountInfo = document.getElementById('setCountInfo');
+    const setCount = document.getElementById('setCount');
+    let isPluginUIExpanded = false;
     
 
+    function createSetListBtnsSection(msg) {
+      console.log(msg);
+      setCountInfo.textContent = `\u00A0${msg.length}`;
+      const setBtnSection = document.createElement("section");
+      setBtnSection.id = "setBtnSection";
+      setBtnSection.classList.add("setBtnSection");
+      msg.data.forEach(set => {
+        const btn = document.createElement('button');
+        const btnSpan = document.createElement('span');
+        btnSpan.style.position = "relative";
+        btnSpan.style.inset = "0 0 0 36px";
+        btnSpan.textContent = set.name;
+        btnSpan.style.overflow = 'hidden';
+        btnSpan.style.textOverflow = 'ellipsis';
+        btnSpan.style.whiteSpace = 'nowrap';
+        btnSpan.style.minWidth = '0';
+        btnSpan.style.flex = '1';
+        btnSpan.style.textAlign = 'left';
+        btnSpan.style.maxWidth = '170px';
+        btn.classList.add('setListBtns');
+        btn.dataset.id = set.id;
+        btn.id = set.id;
+        // Создаём SVG-элемент
+        const svgSetIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        // Устанавливаем атрибуты SVG
+        svgSetIcon.setAttribute("width", "12");
+        svgSetIcon.setAttribute("height", "12");
+        svgSetIcon.setAttribute("viewBox", "0 0 12 12");
+        svgSetIcon.setAttribute("fill", "none");
+        svgSetIcon.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        // Создаём элемент <path>
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        // Устанавливаем атрибуты path
+        path.setAttribute("d", "M7.77832 9.51465L6 11.293L4.22168 9.51465L6 7.73633L7.77832 9.51465ZM4.26367 6L2.48535 7.77832L0.707031 6L2.48535 4.22168L4.26367 6ZM11.293 6L9.51465 7.77832L7.73633 6L9.51465 4.22168L11.293 6ZM7.77832 2.48535L6 4.26367L4.22168 2.48535L6 0.707031L7.77832 2.48535Z");
+        path.setAttribute("stroke", "#9747FF");
+        // Добавляем path внутрь svg
+        svgSetIcon.appendChild(path);
+        svgSetIcon.style.position = "absolute";
+        svgSetIcon.style.inset = "14px 0 0 14px";
+        btn.appendChild(svgSetIcon);
+        btn.appendChild(btnSpan);
+        //btn.innerText = set.name;
+        //btn.textContent = `${set.name}`;
+        //btn.addEventListener('click', (event) => {setListBtnClickToSearchSetById(event, set.id)});
+        setBtnSection.appendChild(btn);
+      });
+      document.body.appendChild(setBtnSection);
+    }
+
+    function evtLstnrExpandUIBtn(btn) {
+      isPluginUIExpanded = !isPluginUIExpanded;
+      btn.classList.toggle("active", isPluginUIExpanded);
+      if (isPluginUIExpanded) {
+        setBtnSection.classList.add('active');
+      } else {
+        setBtnSection.classList.remove('active');
+      }
+      parent.postMessage({
+        pluginMessage: { 
+          type: 'expandUImessage'
+        }
+      }, '*');
+    }
+
+      
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
       const items = msg.length;
       switch (msg.type) {
         case "component-sets":
-          outptMessage.style.gridTemplateColumns = `repeat(2, 1fr)`;
-          msg.data.forEach(set => {
-            const btn = document.createElement('button');
-            btn.classList.add('setListBtns');
-            btn.textContent = `${set.name}`;
-            btn.dataset.id = set.id;
-            btn.id = set.id;
-            btn.addEventListener('click', (event) => {setListBtnClickToSearchSetById(event, set.id)});
-            outptMessage.appendChild(btn);
-          });
-          break;
-        case "parentSetOfSelectedInstance":
-          switch (outptMessage.classList.contains('active')) {
-            case false:
-              selParSetOfInstBtn.textContent = `${msg.parentSetName}`;
-              selParSetOfInstBtn.dataset.id = msg.parentSetId;
-              selParSetOfInstBtn.classList.add('active');
-              break;
-            case true:
-              selParSetOfInstBtn.classList.remove('active');
-              selParSetOfInstBtn.textContent = '';
-              selParSetOfInstBtn.dataset.id = '';
-              const buttons = Array.from(outptMessage.querySelectorAll('button'));
-              const target = buttons.find(btn => btn.dataset.id === msg.parentSetId);
-              if (target) { target.focus(); };
-              break;
-          }
-          break;
-        case "search-result-for-set":
-          searchResForSet.classList.add('active');
-          searchResforSetText.textContent = `Found set: ${msg.name}, id: ${msg.id}`;
-          break;
-
+          progressText.style.display = 'none';
+          setCount.style.display = 'flex';
+          createSetListBtnsSection(msg);
+        break;
       }
+
+      /*if (msg.type === 'progress') {
+        // Обновляем progress bar
+        let value = progressBar.value;
+        value = msg.percentage;
+        progressText.textContent = `Загрузка ${msg.current} из ${msg.total}...`;
+      }*/
     };
-
-    searchInput.addEventListener("input", (event) => {
-      const buttons = Array.from(outptMessage.querySelectorAll('button'));
-      const query = searchInput.value.toLowerCase().trim();
-      buttons.forEach(item => {
-        const text = item.textContent.toLowerCase();
-        item.style.display = text.includes(query) ? '' : 'none';
-      });
-    });
-
-    document.getElementById('showSetsBtn').addEventListener('click', () => {
-      if (!isOutpMessageActive) {
-        outptMessage.classList.add('active');
-        sortSetsBtn.classList.add('active');
-      } else {
-        outptMessage.classList.remove('active');
-        sortSetsBtn.classList.remove('active');
-      }
-      document.getElementById('showSetsBtn').blur();
-      isOutpMessageActive = !isOutpMessageActive;
-      const body = document.body;
-      const newBodyHeight = body.scrollHeight;
-      const newBodyWidth = body.scrollWidth;
-      console.log('Updated sizes:', newBodyWidth, newBodyHeight);
-      parent.postMessage({
-        pluginMessage: {
-          type: 'newUIsize',
-          height: newBodyHeight,
-          width: newBodyWidth,
-        },
-      }, '*');
-    });
-
-    sortSetsBtn.addEventListener('click', () => {
-      if (!isAscendingBtnNames) {
-        const container = document.getElementById('outputMessage');
-        const buttons = Array.from(container.querySelectorAll('button'));
-        buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
-        container.innerHTML = '';
-        buttons.forEach(btn => container.appendChild(btn));
-        isAscendingBtnNames = true;
-        sortSetsBtn.textContent = 'A - Z';
-      } else {
-        const container = document.getElementById('outputMessage');
-        const buttons = Array.from(container.querySelectorAll('button'));
-        buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
-        container.innerHTML = '';
-        buttons.forEach(btn => container.appendChild(btn));
-        isAscendingBtnNames = false;
-        sortSetsBtn.textContent = 'Z - A';
-      }
-    });
-    
-
-    
-
-   
-
- 
-  
-  
-  /*window.onmessage = (event) => {
-    const msg = event.data.pluginMessage;
-
-    const { frameName, vectorName, width, height, x, y, vectorPaths, targetAspectRatio } = msg;
-
-    // Создаём SVG
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-
-    svg.setAttribute("width", width.toString());
-    svg.setAttribute("height", height.toString());
-    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-
-    // preserveAspectRatio из targetAspectRatio (если есть)
-    svg.setAttribute("preserveAspectRatio", targetAspectRatio || "xMidYMid meet");
-
-    // Рисуем пути
-    vectorPaths.forEach(d => {
-      const path = document.createElementNS(svgNS, "path");
-      path.setAttribute("d", d);
-      path.setAttribute("fill", "black"); // простой вариант
-      svg.appendChild(path);
-    });
-
-    const container = document.getElementById("container");
-    container.appendChild(svg);
-  };*/
-
-
-  /*window.onmessage = (event) => {
-  const message = event.data.pluginMessage;
-  
-  if (message) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", message.width);
-    svg.setAttribute("height", message.height);
-    svg.setAttribute("viewBox", `${message.x} ${message.y} ${message.width} ${message.height}`);
-    svg.setAttribute("preserveAspectRatio", message.preserveAspectRatio);
-    
-    // Создаем path для каждого векторного пути
-    message.vectorPaths.forEach(pathData => {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", pathData);
-      
-      // Применяем цвет заливки
-      if (message.fill) {
-        path.setAttribute("fill", message.fill.color);
-        path.setAttribute("fill-opacity", message.fill.opacity);
-      } else {
-        path.setAttribute("fill", "none");
-      }
-      
-      // Применяем обводку
-      if (message.stroke) {
-        path.setAttribute("stroke", message.stroke.color);
-        path.setAttribute("stroke-opacity", message.stroke.opacity);
-        path.setAttribute("stroke-width", message.stroke.width);
-      }
-      
-      svg.appendChild(path);
-    });
-    
-    // Добавляем SVG в DOM или делаем что-то ещё
-    // document.body.appendChild(svg);
-    const container = document.getElementById("container");
-    container.appendChild(svg);
-  }
-};*/
-
-
-/*window.onmessage = (event) => {
-  const msg = event.data.pluginMessage;
-
-  const { 
-    frameName, 
-    vectorName, 
-    width, 
-    height, 
-    x, 
-    y, 
-    vectorPaths, 
-    preserveAspectRatio,
-    fill,
-    stroke
-  } = msg;
-
-  // Создаём SVG
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-
-  svg.setAttribute("width", width.toString());
-  svg.setAttribute("height", height.toString());
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("preserveAspectRatio", preserveAspectRatio || "xMidYMid meet");
-
-  // Рисуем пути
-  vectorPaths.forEach(d => {
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", d);
-    
-    // Применяем цвет заливки из Figma
-    if (fill) {
-      path.setAttribute("fill", fill.color);
-      if (fill.opacity < 1) {
-        path.setAttribute("fill-opacity", fill.opacity.toString());
-      }
-    } else {
-      path.setAttribute("fill", "black"); // fallback
-    }
-    
-    // Применяем обводку из Figma
-    if (stroke) {
-      path.setAttribute("stroke", stroke.color);
-      path.setAttribute("stroke-width", stroke.width.toString());
-      if (stroke.opacity < 1) {
-        path.setAttribute("stroke-opacity", stroke.opacity.toString());
-      }
-    }
-    
-    svg.appendChild(path);
-  });
-
-  const container = document.getElementById("container");
-  container.innerHTML = ""; // Очищаем предыдущий SVG
-  container.appendChild(svg);
-};*/
-
-
-</script>
-
+  </script>
 </body>
 </html>

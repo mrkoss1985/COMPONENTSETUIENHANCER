@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+
+
+
+<style>
+  #setsContainer {
+    position: relative;
+    width: 100%;
+  }
+  
+  .set-details {
+    display: none;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    max-height: 500px;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  
+  .set-details.active {
+    display: block;
+  }
+  
+  .set-details.loading {
+    opacity: 0.6;
+  }
+  
+  .set-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #863DE2;
+  }
+  
+  .set-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #863DE2;
+  }
+  
+  .close-set-btn {
+    cursor: pointer;
+    font-size: 20px;
+    color: #863DE2;
+    background: none;
+    border: none;
+    padding: 4px 8px;
+  }
+  
+  .close-set-btn:hover {
+    color: #a16be2;
+  }
+  
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  
+  .component-card {
+    border: 1px dashed #863DE2;
+    border-radius: 4px;
+    padding: 8px;
+    text-align: center;
+  }
+  
+  .component-preview {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    background: #f5f5f5;
+    border-radius: 4px;
+  }
+  
+  .component-preview img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  
+  .component-name {
+    font-size: 10px;
+    color: #333;
+    word-break: break-word;
+  }
+  
+  .loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #863DE2;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+</head>
+<body>
+  <div id="mainMenu">
+    <button id="showSetsBtn">Show sets</button>
+    <div id="searchMenu">
+      <button id="sortSetsBtn">Sort</button>
+      <input id="searchInput" type="text" value="" placeholder="Search set"  autocomplete="off" class="searchInput" spellcheck="false" />
+      <button id="selectedParentSetOfInstanceBtn"></button>
+    </div>
+  </div>
+  <div id="outputMessage"></div>
+  <div id="searchResForSet" class="searchResForSet">
+    <span id="searchResforSetText"></span>
+    <button id="clsBtn" class="close-btn">Close</button>
+  </div>
+
+<!-- Добавь контейнер для всех сетов -->
+<div id="setsContainer"></div>
+
+<script>
+  // Хранилище контейнеров сетов
+  const setContainers = new Map();
+  const setsContainer = document.getElementById('setsContainer');
+  
+  window.onmessage = (message) => {
+    const msg = message.data.pluginMessage;
+    
+    switch (msg.type) {
+      case "component-sets":
+        // ... существующий код
+
+
+      // При загрузке списка сетов - сразу создаём ВСЕ контейнеры
+      case "component-sets":
+        msg.data.forEach(set => {
+          // 1. Создаём кнопку
+          const btn = document.createElement('button');
+          btn.classList.add('setListBtns');
+          btn.textContent = set.name;
+          btn.dataset.id = set.id;
+          btn.addEventListener('click', (event) => {
+            showSetDetails(set.id); // Просто показываем!
+          });
+          outptMessage.appendChild(btn);
+          
+          // 2. Сразу создаём скрытый контейнер
+          const container = createEmptySetContainer(set.id, set.name);
+          setsContainer.appendChild(container);
+          setContainers.set(set.id, container);
+        });
+        break;
+
+        break;
+        
+      case "create-set-container":
+        handleCreateSetContainer(msg);
+        break;
+        
+      case "add-component-to-set":
+        handleAddComponent(msg);
+        break;
+        
+      case "set-loading-complete":
+        handleLoadingComplete(msg);
+        break;
+    }
+  };
+  
+  
+window.onmessage = (message) => {
+  const msg = message.data.pluginMessage;
+  
+  switch (msg.type) {
+    case "add-component-to-set":
+      const grid = document.getElementById(`grid-${msg.setId}`);
+      const card = createComponentCard(msg.data);
+      grid.appendChild(card);
+      break;
+      
+    case "set-loading-complete":
+      const container = setContainers.get(msg.setId);
+      container.classList.remove('loading');
+      container.dataset.loaded = 'true'; // Помечаем как загруженный
+      break;
+  }
+};
+
+
+
+  // 1️⃣ Создать пустой контейнер (один раз при загрузке)
+function createEmptySetContainer(id, name) {
+  const container = document.createElement('div');
+  container.className = 'set-details'; // БЕЗ active!
+  container.dataset.setId = id;
+  container.innerHTML = `
+    <div class="set-header">
+      <div class="set-title">${name}</div>
+      <button class="close-set-btn">✕</button>
+    </div>
+    <div class="components-grid" id="grid-${id}"></div>
+  `;
+  
+  // Кнопка закрытия
+  container.querySelector('.close-set-btn').addEventListener('click', () => {
+    container.classList.remove('active');
+  });
+  
+  return container;
+}
+
+// 2️⃣ Показать контейнер (при клике на кнопку)
+function showSetDetails(setId) {
+  // Скрываем все
+  setContainers.forEach(c => c.classList.remove('active'));
+  
+  // Показываем нужный
+  const container = setContainers.get(setId);
+  container.classList.add('active');
+  
+  // Если ещё не загружали компоненты - загружаем
+  if (!container.dataset.loaded) {
+    container.classList.add('loading');
+    loadSetComponents(setId);
+  }
+}
+
+// 3️⃣ Загрузить компоненты (один раз)
+function loadSetComponents(setId) {
+  parent.postMessage({
+    pluginMessage: { 
+      type: 'load-set-components',
+      id: setId
+    }
+  }, '*');
+}
+  
+  
+  
+  
+  function handleCreateSetContainer(msg) {
+    const { id, name, isAlreadyLoaded } = msg;    
+    // Скрываем все другие открытые контейнеры
+    setContainers.forEach((container, key) => {
+      if (key !== id) {
+        container.classList.remove('active');
+      }
+    });    
+    // Если уже загружен - просто показываем
+    if (isAlreadyLoaded && setContainers.has(id)) {
+      const existing = setContainers.get(id);
+      existing.classList.add('active');
+      return;
+    }    
+    // Создаём новый контейнер
+    const container = document.createElement('div');
+    container.className = 'set-details loading';
+    container.dataset.setId = id;
+    container.innerHTML = `
+      <div class="set-header">
+        <div class="set-title">${name} <span class="loading-spinner"></span></div>
+        <button class="close-set-btn" data-set-id="${id}">✕</button>
+      </div>
+      <div class="components-grid" id="grid-${id}"></div>
+    `;    
+    setsContainer.appendChild(container);
+    setContainers.set(id, container);    
+    // Показываем контейнер
+    setTimeout(() => container.classList.add('active'), 10);    
+    // Обработчик закрытия
+    const closeBtn = container.querySelector('.close-set-btn');
+    closeBtn.addEventListener('click', () => {
+      container.classList.remove('active');
+    });
+  }
+  
+  function handleAddComponent(msg) {
+    const { setId, componentIndex, totalComponents, data } = msg;
+    const container = setContainers.get(setId);    
+    if (!container) return;    
+    const grid = container.querySelector(`#grid-${setId}`);    
+    // Создаём карточку компонента
+    const card = document.createElement('div');
+    card.className = 'component-card';    
+    let previewHTML = '';    
+    // Если есть векторы - показываем первый
+    if (data.vectors && data.vectors.length > 0) {
+      const vector = data.vectors[0];
+      const svgString = atob(vector.svg);
+      previewHTML = `
+        <div class="component-preview">
+          ${svgString}
+        </div>
+      `;
+    } else {
+      previewHTML = `
+        <div class="component-preview">
+          <span style="color: #ccc; font-size: 24px;">□</span>
+        </div>
+      `;
+    }    
+    card.innerHTML = `
+      ${previewHTML}
+      <div class="component-name">${data.name}</div>
+    `;    
+    grid.appendChild(card);    
+    // Обновляем счётчик в заголовке
+    const title = container.querySelector('.set-title');
+    title.textContent = title.textContent.split(' ')[0] + 
+      ` (${componentIndex + 1}/${totalComponents})`;
+  }
+  
+  function handleLoadingComplete(msg) {
+    const { setId } = msg;
+    const container = setContainers.get(setId);    
+    if (!container) return;    
+    // Убираем индикатор загрузки
+    container.classList.remove('loading');
+    const spinner = container.querySelector('.loading-spinner');
+    if (spinner) spinner.remove();    
+    console.log(`Set ${setId} loading complete`);
+  }
+  
+  // Модифицируй функцию клика на кнопку сета
+  function setListBtnClickToSearchSetById(event, setId) {
+    if (!setId) {
+      console.warn('Нет id для поиска ноды!');
+      return;
+    }    
+    const btn = event.currentTarget;
+    if (!(btn instanceof HTMLButtonElement)) {
+      console.warn('Событие не от кнопки:', btn);
+      return;
+    }    
+    btn.focus();    
+    // Отправляем запрос на загрузку/показ сета
+    parent.postMessage({
+      pluginMessage: { 
+        type: 'search-node-by-id',
+        id: setId
+      }
+    }, '*');
+  }
+  
+</script>
+
+</body>
+</html>

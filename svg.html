@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <svg width="200" height="100" viewBox="0 0 200 100">
+    <!-- Сам путь -->
+    <path
+      d="M10 80 Q 95 10 180 80"
+      stroke="black"
+      fill="none"
+    >
+      <!-- ВНУТРИ path вставляем animate -->
+      <animate
+        attributeName="d"
+        dur="2s"
+        repeatCount="indefinite"
+        values="
+          M10 80 Q 95 10 180 80;
+          M10 80 Q 95 150 180 80;
+          M10 80 Q 95 10 180 80"
+      />
+    </path>
+  </svg>
+
+  <svg width="200" height="100" viewBox="0 0 200 100">
+    <path
+      stroke="black"
+      fill="none"
+    >
+      <animate
+        attributeName="d"
+        from="M10 80 Q 95 10 180 80"
+        to="M10 80 Q 95 150 180 80"
+        dur="2s"
+        repeatCount="indefinite"
+        direction="alternate"
+      />
+    </path>
+  </svg>
+
+
+  <svg width="200" height="100">
+    <path d="M10 80 Q 95 10 180 80" stroke="black" fill="none">
+      <title>Путь, который дышит 😄</title>
+      <animate
+        attributeName="d"
+        dur="2s"
+        repeatCount="indefinite"
+        values="
+          M10 80 Q 95 10 180 80;
+          M10 80 Q 95 150 180 80;
+          M10 80 Q 95 10 180 80"
+      />
+    </path>
+  </svg>
+
+
+  <svg width="300" height="200" viewBox="0 0 300 200">
+    <!-- Задний слой -->
+    <g id="layer-bg">
+      <circle cx="150" cy="100" r="80" fill="lightblue" />
+    </g>
+
+    <!-- Передний слой -->
+    <g id="layer-fg">
+      <path d="M70 100 Q150 30 230 100" stroke="red" fill="none" stroke-width="3">
+        <animate attributeName="d"
+                values="M70 100 Q150 30 230 100; M70 100 Q150 170 230 100; M70 100 Q150 30 230 100"
+                dur="3s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </svg>
+
+  
+
+
+
+
+</body>
+</html>
