@@ -44,7 +44,8 @@
     height: 64px;
   }
   .setBtnSection {
-    display: none;
+    display: grid;
+    position: relative;
     background-color: #E4E9EE;
     grid-template-columns: repeat(2, 1fr);
     position: relative;
@@ -53,10 +54,10 @@
     padding: 12px;
     gap: 12px;
   }
-  .setBtnSection.active {
+  /*.setBtnSection.active {
     display: grid;
     transition: all 0.3s ease;
-  }
+  }*/
   #setCount {
     display: none;
     font-size: 12px;
@@ -121,15 +122,160 @@
     border-style: dashed;
     color: #9747FF;
   }
+  .setListBtns:active {
+    background-color: #9747FF;
+    color: white;
+  }
   .setListBtns:focus {
     outline: none;
     box-shadow: inset 0 0 0 2px #9747FF;
   }
+  .setBtnSearchDiv {
+    display: flex;
+    position: relative;
+    align-items: center;
+    background-color: #E4E9EE;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px 0 12px;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .variantlistSectionSearchDiv {
+    display: flex;
+    position: relative;
+    align-items: center;
+    background-color: #1E1E1E;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px 0 12px;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .setDiv {
+    display: none;
+    flex-direction: column;
+    background-color: #E4E9EE;
+    width: 100%;
+    height: 100%;
+  }
+  .setDiv.active {
+    display: flex;
+  }
+  .searchInput {
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 0 0 0 12px;
+    height: 40px;
+    width: 380px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #1E1E1E;
+    border-width: 1px;
+    border-color: transparent;
+    outline: none;
+    text-align: start;
+  }
+  .searchInput:focus {
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .vrntLstSctnSearchInput {
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 0 0 0 12px;
+    height: 40px;
+    width: 380px;
+    font-size: 16px;
+    font-weight: 400;
+    color: white;
+    border-width: 1px;
+    border-color: transparent;
+    outline: none;
+    text-align: start;
+    background-color: #332A40;
+  }
+  .vrntLstSctnSearchInput:focus {
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .setBtnSearchDivSortBtn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", sans-serif;
+    background-color: white;
+    margin: 0;
+    padding: 0;
+    width: 48px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: black;
+    border-width: 1px;
+    border-color: transparent;
+    box-sizing: border-box;
+    border-radius: 2px;
+  }
+  .setBtnSearchDivSortBtn:hover {
+    border: 1px solid #9747FF;
+    border-style: dashed;
+    color: #9747FF;
+  }
+  .setBtnSearchDivSortBtn:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .setBtnSearchDivSortBtn:active {
+    background-color: #9747FF;
+    color: white;
+  }
+  .vrntLstSctnSearchDivSortBtn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", sans-serif;
+    background-color: #332A40;
+    margin: 0;
+    padding: 0;
+    width: 48px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    border-width: 1px;
+    border-color: transparent;
+    box-sizing: border-box;
+    border-radius: 2px;
+  }
+  .vrntLstSctnSearchDivSortBtn:hover {
+    border: 1px solid #9747FF;
+    background-color: #9747FF;
+    color: white;
+  }
+  .vrntLstSctnSearchDivSortBtn:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .vrntLstSctnSearchDivSortBtn:active {
+    background-color: #9747FF;
+    color: white;
+  }
+  .variantlistSection {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    inset: -50px 0 0 0;
+    width: 100%;
+    height: 100%;
+    background-color: #1E1E1E;
+  }
+  
 </style>
 <body>
   <header>
-    <p id="progressText">Pages are loading to plugin</p>
-    <p id="setCount">Component sets found:<span id="setCountInfo"></span></p>
+    <p id="progressText">Pages are loading to plugin...</p>
+    <p id="setCount">Component sets found:<span id="setCountInfo"></span></p>    
     <button id="expandUI" class="expandUIBtn" onclick="evtLstnrExpandUIBtn(this)">
       <svg class="expandUI icon-false-default" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M3.15481 20.8452C3.37379 21.0642 3.74543 21.0172 4.4888 20.9243L9.16849 20.3393C10.2864 20.1996 10.8459 20.1301 10.9741 19.7563C11.1258 19.3142 10.6324 18.7809 10.1351 18.3324C9.78212 18.0141 9.60564 17.855 9.37598 17.7923C9.14631 17.7296 8.91267 17.7773 8.44539 17.8725C7.59186 18.0464 6.52916 18.2195 6.15481 17.8452C5.78047 17.4708 5.95358 16.4081 6.12752 15.5546C6.22275 15.0873 6.27036 14.8537 6.20769 14.624C6.14502 14.3944 5.98586 14.2179 5.66756 13.8649C5.21905 13.3676 4.68581 12.8742 4.24368 13.0259C3.86987 13.1541 3.80041 13.7136 3.66067 14.8315L3.07571 19.5112C2.98279 20.2546 2.93583 20.6262 3.15481 20.8452Z" fill="#1E1E1E"/>
@@ -155,20 +301,56 @@
     const progressText = document.getElementById('progressText');
     const setCountInfo = document.getElementById('setCountInfo');
     const setCount = document.getElementById('setCount');
+    // Хранилище контейнеров сетов
+    const setContainers = new Map();
     let isPluginUIExpanded = false;
+    let isAscendingSetBtnNames = false;
     
 
     function createSetListBtnsSection(msg) {
       console.log(msg);
       setCountInfo.textContent = `\u00A0${msg.length}`;
+      const setDiv = document.createElement("div");
+      setDiv.id = "setDiv";
+      setDiv.classList.add("setDiv");
       const setBtnSection = document.createElement("section");
+      const setBtnSearchDiv = document.createElement("div");
+      setBtnSearchDiv.classList.add("setBtnSearchDiv");
+      
+      const setBtnSearchDivSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      setBtnSearchDivSVG.setAttribute("width", "24");
+      setBtnSearchDivSVG.setAttribute("height", "24");
+      setBtnSearchDivSVG.setAttribute("viewBox", "0 0 24 24");
+      setBtnSearchDivSVG.setAttribute("fill", "none");
+      setBtnSearchDivSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const pathSearch = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pathSearch.setAttribute("fill-rule", "evenodd");
+      pathSearch.setAttribute("clip-rule", "evenodd");
+      pathSearch.setAttribute("d", "M11.9986 3.99855C16.4168 3.99855 19.9986 7.58027 19.9986 11.9986C19.9986 13.8471 19.3689 15.5472 18.3159 16.9019L21.5015 20.0875C21.8348 20.4207 22.0014 20.5873 22.0015 20.7944C22.0014 21.0015 21.8348 21.1683 21.5015 21.5015C21.1683 21.8348 21.0016 22.0014 20.7946 22.0014C20.5875 22.0014 20.4207 21.8348 20.0875 21.5015L16.9019 18.3159C15.5472 19.3689 13.8472 19.9986 11.9986 19.9986C7.58029 19.9986 3.99857 16.4168 3.99857 11.9986C3.99857 7.58027 7.58029 3.99855 11.9986 3.99855Z");
+      pathSearch.setAttribute("fill", "#afbcc9");
+      setBtnSearchDivSVG.appendChild(pathSearch);
+      setBtnSearchDiv.appendChild(setBtnSearchDivSVG);
+
+      const setBtnSearchDivSortBtn = document.createElement("button");
+      setBtnSearchDivSortBtn.classList.add("setBtnSearchDivSortBtn");
+      setBtnSearchDivSortBtn.textContent = "Sort";
+
+      const setBtnSearchInput = document.createElement("input");
+      setBtnSearchInput.classList.add("searchInput");
+      setBtnSearchInput.type = "text";
+      setBtnSearchInput.placeholder = "Search";
+      setBtnSearchInput.autocomplete = "off";
+      setBtnSearchInput.spellcheck = "false";
+      setBtnSearchInput.value = "";
+      setBtnSearchDiv.appendChild(setBtnSearchInput);
+      setBtnSearchDiv.appendChild(setBtnSearchDivSortBtn);
       setBtnSection.id = "setBtnSection";
       setBtnSection.classList.add("setBtnSection");
       msg.data.forEach(set => {
         const btn = document.createElement('button');
         const btnSpan = document.createElement('span');
         btnSpan.style.position = "relative";
-        btnSpan.style.inset = "0 0 0 36px";
+        btnSpan.style.inset = "0 0 0 28px";
         btnSpan.textContent = set.name;
         btnSpan.style.overflow = 'hidden';
         btnSpan.style.textOverflow = 'ellipsis';
@@ -180,40 +362,45 @@
         btn.classList.add('setListBtns');
         btn.dataset.id = set.id;
         btn.id = set.id;
-        // Создаём SVG-элемент
         const svgSetIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        // Устанавливаем атрибуты SVG
         svgSetIcon.setAttribute("width", "12");
         svgSetIcon.setAttribute("height", "12");
         svgSetIcon.setAttribute("viewBox", "0 0 12 12");
         svgSetIcon.setAttribute("fill", "none");
         svgSetIcon.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-        // Создаём элемент <path>
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        // Устанавливаем атрибуты path
         path.setAttribute("d", "M7.77832 9.51465L6 11.293L4.22168 9.51465L6 7.73633L7.77832 9.51465ZM4.26367 6L2.48535 7.77832L0.707031 6L2.48535 4.22168L4.26367 6ZM11.293 6L9.51465 7.77832L7.73633 6L9.51465 4.22168L11.293 6ZM7.77832 2.48535L6 4.26367L4.22168 2.48535L6 0.707031L7.77832 2.48535Z");
         path.setAttribute("stroke", "#9747FF");
-        // Добавляем path внутрь svg
         svgSetIcon.appendChild(path);
         svgSetIcon.style.position = "absolute";
         svgSetIcon.style.inset = "14px 0 0 14px";
         btn.appendChild(svgSetIcon);
         btn.appendChild(btnSpan);
-        //btn.innerText = set.name;
-        //btn.textContent = `${set.name}`;
-        //btn.addEventListener('click', (event) => {setListBtnClickToSearchSetById(event, set.id)});
+        btn.addEventListener('click', (event) => {setListBtnClickToSearchSetById(event, set.id)});
+
+        let container = createEmptySetContainer(set.id, set.name);
         setBtnSection.appendChild(btn);
+        setBtnSection.appendChild(container);
       });
-      document.body.appendChild(setBtnSection);
+      setBtnSearchInput.addEventListener('input', (event) => {
+        evntLstnrSetBtnSearchInput(event, setBtnSection);
+      });
+      setBtnSearchDivSortBtn.addEventListener('click', (event) => {
+        evntLstnrSetBtnSearchDivSortBtn(event, setBtnSection);
+      });
+      setDiv.appendChild(setBtnSearchDiv);
+      setDiv.appendChild(setBtnSection);
+      document.body.appendChild(setDiv);
     }
 
     function evtLstnrExpandUIBtn(btn) {
       isPluginUIExpanded = !isPluginUIExpanded;
       btn.classList.toggle("active", isPluginUIExpanded);
+      const setDiv = document.getElementById('setDiv');
       if (isPluginUIExpanded) {
-        setBtnSection.classList.add('active');
+        setDiv.classList.add('active');
       } else {
-        setBtnSection.classList.remove('active');
+        setDiv.classList.remove('active');
       }
       parent.postMessage({
         pluginMessage: { 
@@ -222,17 +409,139 @@
       }, '*');
     }
 
-      
+    function evntLstnrSetBtnSearchInput(event, setBtnSection) {
+      const searchInput = event.target;
+      const query = searchInput.value.toLowerCase().trim();
+      const buttons = Array.from(setBtnSection.querySelectorAll('button'));
+      buttons.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+    }
+
+    function evntLstnrSetBtnSearchDivSortBtn(event, setBtnSection) {
+      if (!isAscendingSetBtnNames) {
+        const sortBtn = event.target;
+        const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
+        buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
+        //setBtnSection.innerHTML = '';
+        // Удаляем только сортируемые кнопки
+        buttons.forEach(btn => btn.remove());
+        // Добавляем их обратно в отсортированном порядке
+        buttons.forEach(btn => setBtnSection.appendChild(btn));
+        isAscendingSetBtnNames = true;
+        sortBtn.textContent = 'A - Z';
+      } else {
+        const sortBtn = event.target;
+        const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
+        buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
+        //setBtnSection.innerHTML = '';
+        // Удаляем только сортируемые кнопки
+        buttons.forEach(btn => btn.remove());
+        buttons.forEach(btn => setBtnSection.appendChild(btn));
+        isAscendingSetBtnNames = false;
+        sortBtn.textContent = 'Z - A';
+      }
+    }
+
+    function setListBtnClickToSearchSetById(event, setId) {
+      if (!setId) {
+        console.warn('Нет id для поиска ноды!');
+        return;
+      }
+      let btn = event.currentTarget;
+      let setBtnSectionClicked = setBtnSection;
+      if (!(btn instanceof HTMLButtonElement)) {
+        console.warn('Событие не от кнопки:', btn);
+        return;
+      }
+      btn.focus();      
+      parent.postMessage({
+        pluginMessage: { 
+          type: 'search-node-by-id',
+          id: setId
+        }
+      }, '*');
+    };
+
+    
+    function createEmptySetContainer(setId, setName) {
+      let variantlistSection = document.createElement("section");
+      variantlistSection.id = setId;
+      variantlistSection.dataset.name = setName;
+      variantlistSection.classList.add("variantlistSection");
+      let vrntLstSctnSrchDiv = document.createElement("div");
+      vrntLstSctnSrchDiv.classList.add("variantlistSectionSearchDiv");
+      let vrntLstSctnBtnList = document.createElement("div");
+      vrntLstSctnBtnList.classList.add("variantlistSectionBtnList");
+      let vrntLstSctnSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      vrntLstSctnSVG.setAttribute("width", "24");
+      vrntLstSctnSVG.setAttribute("height", "24");
+      vrntLstSctnSVG.setAttribute("viewBox", "0 0 24 24");
+      let vrntLstSctnPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnPath.setAttribute("fill-rule", "evenodd");
+      vrntLstSctnPath.setAttribute("clip-rule", "evenodd");
+      vrntLstSctnPath.setAttribute("d", "M11.9985 3.99855C16.4168 3.99855 19.9985 7.58027 19.9985 11.9986C19.9985 13.8471 19.3689 15.5472 18.3159 16.9019L21.5015 20.0875C21.8348 20.4207 22.0014 20.5873 22.0014 20.7944C22.0014 21.0015 21.8348 21.1683 21.5015 21.5015C21.1682 21.8348 21.0016 22.0014 20.7946 22.0014C20.5875 22.0014 20.4207 21.8348 20.0874 21.5015L16.9019 18.3159C15.5472 19.3689 13.8471 19.9986 11.9985 19.9986C7.58026 19.9986 3.99854 16.4168 3.99854 11.9986C3.99854 7.58027 7.58026 3.99855 11.9985 3.99855Z");
+      vrntLstSctnPath.setAttribute("fill", "#473F53");
+
+      let vrntLstSctnSearchDivSortBtn = document.createElement("button");
+      vrntLstSctnSearchDivSortBtn.classList.add("vrntLstSctnSearchDivSortBtn");
+      vrntLstSctnSearchDivSortBtn.textContent = "Sort";
+
+      let vrntLstSctnSearchInput = document.createElement("input");
+      vrntLstSctnSearchInput.classList.add("vrntLstSctnSearchInput");
+      vrntLstSctnSearchInput.type = "text";
+      vrntLstSctnSearchInput.placeholder = "Search";
+      vrntLstSctnSearchInput.autocomplete = "off";
+      vrntLstSctnSearchInput.spellcheck = "false";
+      vrntLstSctnSearchInput.value = "";
+
+      vrntLstSctnSVG.appendChild(vrntLstSctnPath);
+      vrntLstSctnSrchDiv.appendChild(vrntLstSctnSVG);
+      vrntLstSctnSrchDiv.appendChild(vrntLstSctnSearchInput);
+      vrntLstSctnSrchDiv.appendChild(vrntLstSctnSearchDivSortBtn);
+      variantlistSection.appendChild(vrntLstSctnSrchDiv);
+      variantlistSection.appendChild(vrntLstSctnBtnList);
+      return variantlistSection;
+    }
+
+    // 2️⃣ Показать контейнер (при клике на кнопку)
+    function showSetDetails(setId) {
+      // Скрываем все
+      setContainers.forEach(c => c.classList.remove('active'));      
+      // Показываем нужный
+      const container = setContainers.get(setId);
+      container.classList.add('active');      
+      // Если ещё не загружали компоненты - загружаем
+      if (!container.dataset.loaded) {
+        container.classList.add('loading');
+        loadSetComponents(setId);
+      }
+    }
+
+    // 3️⃣ Загрузить компоненты (один раз)
+    function loadSetComponents(setId) {
+      parent.postMessage({
+        pluginMessage: { 
+          type: 'load-set-components',
+          id: setId
+        }
+      }, '*');
+    }
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
       const items = msg.length;
       switch (msg.type) {
-        case "component-sets":
+        case "component-sets": {
           progressText.style.display = 'none';
           setCount.style.display = 'flex';
           createSetListBtnsSection(msg);
-        break;
+          break;
+        }
+        case "search-result-for-set": {
+
+        }
       }
 
       /*if (msg.type === 'progress') {

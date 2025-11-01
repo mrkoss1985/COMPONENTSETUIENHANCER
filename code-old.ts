@@ -12,27 +12,19 @@ figma.on("run", async () => {
     return isSet;
   }) as ComponentSetNode[];
   figma.notify(`Found ${compSets.length} sets`, { timeout: 500 });
-  // Проверяем каждый сет отдельно
-  /*compSets.forEach((set, index) => {
-    console.log(`Сет ${index}:`, {
-      id: set.id,
-      name: set.name,
-      type: set.type
-    });
-  });*/
   try {      
     console.log("Маппим данные...");
     const simplified = compSets.map(set => ({
       id: set.id,
       name: set.name
     }));    
-    console.log("Simplified data:", Object.keys(simplified).length);    
+    //console.log("Simplified data:", Object.keys(simplified).length);    
     figma.ui.postMessage({ 
       type: "component-sets",
       data: simplified, 
       length: Object.keys(simplified).length
     });
-    console.log("Сообщение отправлено в UI");
+    //console.log("Сообщение отправлено в UI");
   } catch (error) {
     console.error("Ошибка:", error);
     figma.notify("Ошибка: " + error);

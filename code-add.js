@@ -1,6 +1,6 @@
 "use strict";
 // Добавь эту структуру для хранения обработанных сетов
-const processedSets = new Set();
+const processedSets2 = new Set();
 figma.ui.onmessage = async (msg) => {
     console.log("Получено сообщение:", msg);
     if (msg.type === 'search-node-by-id') {
@@ -13,14 +13,14 @@ figma.ui.onmessage = async (msg) => {
                 type: 'create-set-container',
                 id: node.id,
                 name: node.name,
-                isAlreadyLoaded: processedSets.has(node.id)
+                isAlreadyLoaded: processedSets2.has(node.id)
             });
             // Если уже загружали - просто показываем
-            if (processedSets.has(node.id)) {
+            if (processedSets2.has(node.id)) {
                 return;
             }
             // 2. Помечаем как обработанный
-            processedSets.add(node.id);
+            processedSets2.add(node.id);
             // 3. Асинхронно отправляем каждый компонент
             const components = node.children;
             console.log(`Sending ${components.length} components for set ${node.name}`);

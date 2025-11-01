@@ -1,5 +1,5 @@
 // Добавь эту структуру для хранения обработанных сетов
-const processedSets = new Set<string>();
+const processedSets2 = new Set<string>();
 
 figma.ui.onmessage = async (msg) => {
   console.log("Получено сообщение:", msg);
@@ -16,16 +16,16 @@ figma.ui.onmessage = async (msg) => {
         type: 'create-set-container',
         id: node.id,
         name: node.name,
-        isAlreadyLoaded: processedSets.has(node.id)
+        isAlreadyLoaded: processedSets2.has(node.id)
       });
       
       // Если уже загружали - просто показываем
-      if (processedSets.has(node.id)) {
+      if (processedSets2.has(node.id)) {
         return;
       }
       
       // 2. Помечаем как обработанный
-      processedSets.add(node.id);
+      processedSets2.add(node.id);
       
       // 3. Асинхронно отправляем каждый компонент
       const components = node.children;
