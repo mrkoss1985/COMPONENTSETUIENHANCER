@@ -152,6 +152,17 @@
     gap: 12px;
     margin-top: 12px;
   }
+  .variantlistSectionTtlDiv {
+    display: flex;
+    position: relative;
+    align-items: center;
+    background-color: #1E1E1E;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px 0 12px;
+    gap: 12px;
+    margin-top: 12px;
+  }
   .setDiv {
     display: none;
     flex-direction: column;
@@ -206,7 +217,7 @@
     background-color: white;
     margin: 0;
     padding: 0;
-    width: 48px;
+    width: 40px;
     height: 40px;
     font-size: 14px;
     font-weight: 700;
@@ -238,7 +249,7 @@
     background-color: #332A40;
     margin: 0;
     padding: 0;
-    width: 48px;
+    width: 40px;
     height: 40px;
     font-size: 14px;
     font-weight: 700;
@@ -250,7 +261,6 @@
   }
   .vrntLstSctnSearchDivSortBtn:hover {
     border: 1px solid #9747FF;
-    background-color: #9747FF;
     color: white;
   }
   .vrntLstSctnSearchDivSortBtn:focus {
@@ -261,14 +271,51 @@
     background-color: #9747FF;
     color: white;
   }
+  .vrntLstSctnTtlDivClsBtn {
+    display: flex;
+    position: absolute;
+    inset: 0 0 0 440px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", sans-serif;
+    background-color: #332A40;
+    margin: 0;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    border-width: 1px;
+    border-color: transparent;
+    box-sizing: border-box;
+    border-radius: 2px;
+  }
+  .vrntLstSctnTtlDivClsBtn:hover {
+    border: 1px solid #9747FF;
+    color: white;
+  }
+  .vrntLstSctnTtlDivClsBtn:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .vrntLstSctnTtlDivClsBtn:active {
+    background-color: #9747FF;
+    color: white;
+  }
   .variantlistSection {
     display: none;
+    z-index: 3;
     flex-direction: column;
     position: absolute;
     inset: -50px 0 0 0;
     width: 100%;
-    height: 100%;
+    height: min(100vh, fit-content);
     background-color: #1E1E1E;
+  }
+  .variantlistSection.active {
+    display: flex;
   }
   
 </style>
@@ -304,11 +351,12 @@
     // Хранилище контейнеров сетов
     const setContainers = new Map();
     let isPluginUIExpanded = false;
-    let isAscendingSetBtnNames = false;
+    let isAscendingSetBtnNames = false;    
+    let isAscendingVariantsBtnNames = false;
     
 
     function createSetListBtnsSection(msg) {
-      console.log(msg);
+      //console.log(msg);
       setCountInfo.textContent = `\u00A0${msg.length}`;
       const setDiv = document.createElement("div");
       setDiv.id = "setDiv";
@@ -381,6 +429,8 @@
         let container = createEmptySetContainer(set.id, set.name);
         setBtnSection.appendChild(btn);
         setBtnSection.appendChild(container);
+        setContainers.set(set.id, container);
+        //console.log(setContainers);
       });
       setBtnSearchInput.addEventListener('input', (event) => {
         evntLstnrSetBtnSearchInput(event, setBtnSection);
@@ -424,10 +474,7 @@
         const sortBtn = event.target;
         const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
         buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
-        //setBtnSection.innerHTML = '';
-        // Удаляем только сортируемые кнопки
         buttons.forEach(btn => btn.remove());
-        // Добавляем их обратно в отсортированном порядке
         buttons.forEach(btn => setBtnSection.appendChild(btn));
         isAscendingSetBtnNames = true;
         sortBtn.textContent = 'A - Z';
@@ -435,11 +482,29 @@
         const sortBtn = event.target;
         const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
         buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
-        //setBtnSection.innerHTML = '';
-        // Удаляем только сортируемые кнопки
         buttons.forEach(btn => btn.remove());
         buttons.forEach(btn => setBtnSection.appendChild(btn));
         isAscendingSetBtnNames = false;
+        sortBtn.textContent = 'Z - A';
+      }
+    }
+
+    function vrntLstSctnSearchDivSortBtnClick(event, variantlistSection) {
+      if (!isAscendingVariantsBtnNames) {
+        const sortBtn = event.target;
+        const buttons = Array.from(variantlistSection.querySelectorAll('.ADDCSS'));
+        buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
+        buttons.forEach(btn => btn.remove());
+        buttons.forEach(btn => variantlistSection.appendChild(btn));
+        isAscendingVariantsBtnNames = true;
+        sortBtn.textContent = 'A - Z';
+      } else {
+        const sortBtn = event.target;
+        const buttons = Array.from(variantlistSection.querySelectorAll('.ADDCSS'));
+        buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
+        buttons.forEach(btn => btn.remove());
+        buttons.forEach(btn => variantlistSection.appendChild(btn));
+        isAscendingVariantsBtnNames = false;
         sortBtn.textContent = 'Z - A';
       }
     }
@@ -450,12 +515,12 @@
         return;
       }
       let btn = event.currentTarget;
-      let setBtnSectionClicked = setBtnSection;
       if (!(btn instanceof HTMLButtonElement)) {
         console.warn('Событие не от кнопки:', btn);
         return;
       }
-      btn.focus();      
+      btn.focus();
+      showSetDetails(setId)
       parent.postMessage({
         pluginMessage: { 
           type: 'search-node-by-id',
@@ -464,12 +529,83 @@
       }, '*');
     };
 
+    function vrntLstSctnTtlDivClsBtnClick(event, variantlistSection) {
+      const setId = variantlistSection.dataset.id;
+      const container = setContainers.get(setId);
+      container.classList.remove('active');
+      //showSetDetails(setId);
+    }
+
+    // 2️⃣ Показать контейнер (при клике на кнопку)
+    function showSetDetails(setId) {
+      // Скрываем все
+      setContainers.forEach(c => c.classList.remove('active'));      
+      // Показываем нужный
+      const container = setContainers.get(setId);
+      container.classList.add('active');
+      // Если ещё не загружали компоненты - загружаем
+      /*if (!container.dataset.loaded) {
+        container.classList.add('loading');
+        loadSetComponents(setId);
+      }*/
+    }
+
     
     function createEmptySetContainer(setId, setName) {
       let variantlistSection = document.createElement("section");
-      variantlistSection.id = setId;
+      variantlistSection.dataset.id = setId;
       variantlistSection.dataset.name = setName;
       variantlistSection.classList.add("variantlistSection");
+
+      let vrntLstSctnTtlDiv = document.createElement("div");
+      vrntLstSctnTtlDiv.classList.add("variantlistSectionTtlDiv");
+      let vrntLstSctnTtlDivSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      vrntLstSctnTtlDivSVG.setAttribute("width", "16");
+      vrntLstSctnTtlDivSVG.setAttribute("height", "16");
+      vrntLstSctnTtlDivSVG.setAttribute("viewBox", "0 0 16 16");
+      let vrntLstSctnTtlDivPath1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnTtlDivPath1.setAttribute("fill", "#9747FF");
+      vrntLstSctnTtlDivPath1.setAttribute("d", "M11 6L13 8L11 10L9 8L11 6Z");
+      let vrntLstSctnTtlDivPath2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnTtlDivPath2.setAttribute("fill", "#9747FF");
+      vrntLstSctnTtlDivPath2.setAttribute("d", "M5 6L7 8L5 10L3 8L5 6Z");
+      let vrntLstSctnTtlDivPath3 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnTtlDivPath3.setAttribute("fill", "#9747FF");
+      vrntLstSctnTtlDivPath3.setAttribute("d", "M8 3L10 5L8 7L6 5L8 3Z");
+      let vrntLstSctnTtlDivPath4 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnTtlDivPath4.setAttribute("fill", "#9747FF");
+      vrntLstSctnTtlDivPath4.setAttribute("d", "M8 9L10 11L8 13L6 11L8 9Z");
+      vrntLstSctnTtlDivSVG.appendChild(vrntLstSctnTtlDivPath1);
+      vrntLstSctnTtlDivSVG.appendChild(vrntLstSctnTtlDivPath2);
+      vrntLstSctnTtlDivSVG.appendChild(vrntLstSctnTtlDivPath3);
+      vrntLstSctnTtlDivSVG.appendChild(vrntLstSctnTtlDivPath4);
+      vrntLstSctnTtlDiv.appendChild(vrntLstSctnTtlDivSVG);
+      let vrntLstSctnTtlDivSpan = document.createElement("span");
+      vrntLstSctnTtlDivSpan.style.color = "white";
+      vrntLstSctnTtlDivSpan.style.fontSize = "12px";
+      vrntLstSctnTtlDivSpan.style.fontWeight = "600";
+      vrntLstSctnTtlDivSpan.style.lineHeight = "16px";
+      vrntLstSctnTtlDivSpan.textContent = `Component Set Name - ${setName}`;
+      vrntLstSctnTtlDiv.appendChild(vrntLstSctnTtlDivSpan);
+
+      let vrntLstSctnTtlDivClsBtn = document.createElement("button");
+      vrntLstSctnTtlDivClsBtn.classList.add("vrntLstSctnTtlDivClsBtn");
+      let vrntLstSctnTtlDivClsBtnSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      vrntLstSctnTtlDivClsBtnSVG.setAttribute("width", "24");
+      vrntLstSctnTtlDivClsBtnSVG.setAttribute("height", "24");
+      vrntLstSctnTtlDivClsBtnSVG.setAttribute("viewBox", "0 0 24 24");
+      vrntLstSctnTtlDivClsBtnSVG.setAttribute("fill", "none");
+      vrntLstSctnTtlDivClsBtnSVG.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      let vrntLstSctnTtlDivClsBtnPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      vrntLstSctnTtlDivClsBtnPath.setAttribute("d", "M17.9989 7.41524L16.5847 6.00103L12 10.5858L7.41521 6.00103L6.00099 7.41524L10.5857 12L6.00098 16.5848L7.41519 17.999L12 13.4142L16.5847 17.999L17.9989 16.5848L13.4142 12L17.9989 7.41524Z");
+      vrntLstSctnTtlDivClsBtnPath.setAttribute("fill", "white");
+      vrntLstSctnTtlDivClsBtnSVG.appendChild(vrntLstSctnTtlDivClsBtnPath);
+      vrntLstSctnTtlDivClsBtn.appendChild(vrntLstSctnTtlDivClsBtnSVG);
+      vrntLstSctnTtlDivClsBtn.addEventListener('click', (event) => {
+        vrntLstSctnTtlDivClsBtnClick(event, variantlistSection);
+      });
+      vrntLstSctnTtlDiv.appendChild(vrntLstSctnTtlDivClsBtn);
+
       let vrntLstSctnSrchDiv = document.createElement("div");
       vrntLstSctnSrchDiv.classList.add("variantlistSectionSearchDiv");
       let vrntLstSctnBtnList = document.createElement("div");
@@ -487,6 +623,9 @@
       let vrntLstSctnSearchDivSortBtn = document.createElement("button");
       vrntLstSctnSearchDivSortBtn.classList.add("vrntLstSctnSearchDivSortBtn");
       vrntLstSctnSearchDivSortBtn.textContent = "Sort";
+      vrntLstSctnSearchDivSortBtn.addEventListener('click', (event) => {
+        vrntLstSctnSearchDivSortBtnClick(event, variantlistSection);
+      });
 
       let vrntLstSctnSearchInput = document.createElement("input");
       vrntLstSctnSearchInput.classList.add("vrntLstSctnSearchInput");
@@ -500,24 +639,13 @@
       vrntLstSctnSrchDiv.appendChild(vrntLstSctnSVG);
       vrntLstSctnSrchDiv.appendChild(vrntLstSctnSearchInput);
       vrntLstSctnSrchDiv.appendChild(vrntLstSctnSearchDivSortBtn);
+      variantlistSection.appendChild(vrntLstSctnTtlDiv);
       variantlistSection.appendChild(vrntLstSctnSrchDiv);
       variantlistSection.appendChild(vrntLstSctnBtnList);
       return variantlistSection;
     }
 
-    // 2️⃣ Показать контейнер (при клике на кнопку)
-    function showSetDetails(setId) {
-      // Скрываем все
-      setContainers.forEach(c => c.classList.remove('active'));      
-      // Показываем нужный
-      const container = setContainers.get(setId);
-      container.classList.add('active');      
-      // Если ещё не загружали компоненты - загружаем
-      if (!container.dataset.loaded) {
-        container.classList.add('loading');
-        loadSetComponents(setId);
-      }
-    }
+    
 
     // 3️⃣ Загрузить компоненты (один раз)
     function loadSetComponents(setId) {

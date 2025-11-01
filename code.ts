@@ -24,29 +24,26 @@ figma.ui.onmessage = async (msg) => {
       if (node?.type === 'COMPONENT_SET') {
         console.log('Found set:', node.name, ', id:', node.id);        
         // 1. Сначала отправляем базовую инфу о сете для создания контейнера
-        figma.ui.postMessage({
+        /*figma.ui.postMessage({
           type: 'create-set-container',
           id: node.id,
           name: node.name,
           isAlreadyLoaded: processedSets.has(node.id)
-        });        
+        });*/
         // Если уже загружали - просто показываем
         if (processedSets.has(node.id)) {
           return;
-        }
-        
+        }        
         // 2. Помечаем как обработанный
-        processedSets.add(node.id);
-        
+        processedSets.add(node.id);        
         // 3. Асинхронно отправляем каждый компонент
         const components = node.children;
         console.log(`Sending ${components.length} components for set ${node.name}`);
-        
-        for (let i = 0; i < components.length; i++) {
-          const component = components[i];
-          
+        console.log(components);
+        /*for (let i = 0; i < components.length; i++) {
+          const component = components[i];          
           // Получаем данные компонента
-          const componentData = await extractComponentData(component);
+          //const componentData = await extractComponentData(component);
           
           // Отправляем каждый компонент отдельным сообщением
           figma.ui.postMessage({
@@ -59,7 +56,7 @@ figma.ui.onmessage = async (msg) => {
           
           // Небольшая задержка чтобы UI успевал обрабатывать
           await new Promise(resolve => setTimeout(resolve, 10));
-        }
+        }*/
         
         // 4. Сигнал о завершении загрузки
         figma.ui.postMessage({
@@ -84,12 +81,12 @@ figma.on("run", async () => {
   }) as ComponentSetNode[];
   figma.notify(`Found ${compSets.length} sets`, { timeout: 500 });
   try {      
-    console.log("Маппим данные...");
+    //console.log("Маппим данные...");
     const simplified = compSets.map(set => ({
       id: set.id,
       name: set.name
     }));    
-    console.log("Simplified data:", Object.keys(simplified).length);    
+    //console.log("Simplified data:", Object.keys(simplified).length);    
     figma.ui.postMessage({ 
       type: "component-sets",
       data: simplified, 

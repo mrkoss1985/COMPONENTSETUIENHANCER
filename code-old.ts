@@ -197,6 +197,8 @@ figma.on("selectionchange", async () => {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }*/
 
+
+
 // Функция для получения цвета заливки
 /*function getFillColor(node: VectorNode): { color: string; opacity: number } | null {
   if (!node.fills || node.fills === figma.mixed) {

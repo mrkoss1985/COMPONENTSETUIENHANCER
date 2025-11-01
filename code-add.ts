@@ -31,7 +31,7 @@ figma.ui.onmessage = async (msg) => {
       const components = node.children;
       console.log(`Sending ${components.length} components for set ${node.name}`);
       
-      for (let i = 0; i < components.length; i++) {
+      /*for (let i = 0; i < components.length; i++) {
         const component = components[i];
         
         // Получаем данные компонента
@@ -54,7 +54,7 @@ figma.ui.onmessage = async (msg) => {
       figma.ui.postMessage({
         type: 'set-loading-complete',
         setId: node.id
-      });
+      });*/
     }
   }
   
@@ -62,20 +62,16 @@ figma.ui.onmessage = async (msg) => {
 };
 
 // Функция для извлечения данных компонента
-async function extractComponentData(component: SceneNode) {
+/*async function extractComponentData(component: SceneNode) {
   const data: Record<string, unknown> = {
     id: component.id,
     name: component.name,
     type: component.type
   };
-  
-  // Если есть векторная графика
   if ('findAll' in component) {
-    const vectors = component.findAll(node => node.type === 'VECTOR') as VectorNode[];
-    
+    const vectors = component.findAll(node => node.type === 'VECTOR') as VectorNode[];    
     if (vectors.length > 0) {
-      data.vectors = [];
-      
+      data.vectors = [];      
       for (const vector of vectors) {
         // Экспортируем как SVG
         try {
@@ -83,11 +79,8 @@ async function extractComponentData(component: SceneNode) {
             format: 'SVG',
             svgOutlineText: true
           });
-          
-          // Конвертируем в base64 для передачи
           const svgString = String.fromCharCode(...svgData);
-          const base64 = btoa(svgString);
-          
+          const base64 = btoa(svgString);          
           data.vectors.push({
             name: vector.name,
             svg: base64,
@@ -99,7 +92,6 @@ async function extractComponentData(component: SceneNode) {
         }
       }
     }
-  }
-  
+  }  
   return data;
-}
+}*/

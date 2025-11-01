@@ -1,0 +1,371 @@
+{
+  "id": "409:166",
+  "parent": {
+    "id": "409:165"
+  },
+  "name": "Vector",
+  "removed": false,
+  "isAsset": true,
+  "visible": true,
+  "locked": false,
+  "stuckNodes": [],
+  "attachedConnectors": [],
+  "componentPropertyReferences": {},
+  "variableConsumptionMap": {},
+  "boundVariables": {},
+  "resolvedVariableModes": {},
+  "inferredVariables": {},
+  "availableInferredVariables": {},
+  "explicitVariableModes": {},
+  "opacity": 1,
+  "blendMode": "PASS_THROUGH",
+  "isMask": false,
+  "maskType": "ALPHA",
+  "effects": [],
+  "effectStyleId": "",
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.007843137718737125,
+        "g": 0.007843137718737125,
+        "b": 0.007843137718737125
+      },
+      "boundVariables": {}
+    }
+  ],
+  "fillStyleId": "S:36ad3d4065e2360dfc27a80239c914daa36bb5f8,",
+  "strokes": [],
+  "strokeStyleId": "",
+  "strokeWeight": 2,
+  "strokeAlign": "INSIDE",
+  "strokeJoin": "ROUND",
+  "dashPattern": [],
+  "strokeCap": "NONE",
+  "strokeMiterLimit": 4,
+  "fillGeometry": [
+    {
+      "windingRule": "NONZERO",
+      "data": "M0 2 C0 0.895431 0.895431 0 2 0 L10 0 C11.1046 0 12 0.895431 12 2 L12 14.9958 C12 15.8867 10.9229 16.3329 10.2929 15.7029 L7.41421 12.8242 C6.63316 12.0432 5.36683 12.0432 4.58579 12.8242 L1.70711 15.7029 C1.07714 16.3329 0 15.8867 0 14.9958 L0 2 Z"
+    }
+  ],
+  "strokeGeometry": [],
+  "relativeTransform": [
+    [
+      1,
+      0,
+      6
+    ],
+    [
+      0,
+      1,
+      4.001104354858398
+    ]
+  ],
+  "absoluteTransform": [
+    [
+      1,
+      0,
+      1006
+    ],
+    [
+      0,
+      1,
+      936.0010986328125
+    ]
+  ],
+  "x": 6,
+  "y": 4.001104354858398,
+  "width": 12,
+  "height": 15.997791290283203,
+  "absoluteBoundingBox": {
+    "x": 1006,
+    "y": 936.0010986328125,
+    "width": 12,
+    "height": 15.997791290283203
+  },
+  "gridRowSpan": 1,
+  "gridColumnSpan": 1,
+  "gridRowAnchorIndex": -1,
+  "gridColumnAnchorIndex": -1,
+  "gridChildHorizontalAlign": "AUTO",
+  "gridChildVerticalAlign": "AUTO",
+  "absoluteRenderBounds": {
+    "x": 1006,
+    "y": 936.0010986328125,
+    "width": 12,
+    "height": 15.997802734375
+  },
+  "rotation": 0,
+  "layoutAlign": "INHERIT",
+  "constrainProportions": false,
+  "layoutGrow": 0,
+  "layoutPositioning": "AUTO",
+  "layoutSizingHorizontal": "FIXED",
+  "layoutSizingVertical": "FIXED",
+  "exportSettings": [],
+  "constraints": {
+    "horizontal": "MIN",
+    "vertical": "MIN"
+  },
+  "cornerRadius": 2,
+  "cornerSmoothing": 0,
+  "vectorNetwork": {
+    "vertices": [
+      {
+        "x": 0,
+        "y": 2,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 10,
+        "y": 0,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 12,
+        "y": 14.995786666870117,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 10.292893409729004,
+        "y": 15.702893257141113,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 1.707107663154602,
+        "y": 15.702892303466797,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 0,
+        "y": 14.995786666870117,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 7.414211750030518,
+        "y": 12.824212074279785,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      },
+      {
+        "x": 4.58578634262085,
+        "y": 12.824213027954102,
+        "strokeCap": "NONE",
+        "strokeJoin": "ROUND",
+        "cornerRadius": 2,
+        "handleMirroring": "NONE"
+      }
+    ],
+    "segments": [
+      {
+        "start": 0,
+        "end": 1,
+        "tangentStart": {
+          "x": 0,
+          "y": -1.104569435119629
+        },
+        "tangentEnd": {
+          "x": -1.104569435119629,
+          "y": 0
+        }
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "tangentStart": {
+          "x": 0,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "tangentStart": {
+          "x": 1.104569435119629,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": -1.104569435119629
+        }
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "tangentStart": {
+          "x": 0,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "tangentStart": {
+          "x": 0,
+          "y": 0.890904426574707
+        },
+        "tangentEnd": {
+          "x": 0.6299648284912109,
+          "y": 0.6299648284912109
+        }
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "tangentStart": {
+          "x": 0,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "start": 9,
+        "end": 6,
+        "tangentStart": {
+          "x": 0,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "tangentStart": {
+          "x": -0.6299648284912109,
+          "y": 0.6299648284912109
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0.890904426574707
+        }
+      },
+      {
+        "start": 7,
+        "end": 0,
+        "tangentStart": {
+          "x": 0,
+          "y": 0
+        },
+        "tangentEnd": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "tangentStart": {
+          "x": -0.7810485363006592,
+          "y": -0.7810485363006592
+        },
+        "tangentEnd": {
+          "x": 0.7810485363006592,
+          "y": -0.781048595905304
+        }
+      }
+    ],
+    "regions": [
+      {
+        "windingRule": "NONZERO",
+        "loops": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            9,
+            6,
+            7,
+            8
+          ]
+        ],
+        "fillStyleId": "S:36ad3d4065e2360dfc27a80239c914daa36bb5f8,",
+        "fills": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 0.007843137718737125,
+              "g": 0.007843137718737125,
+              "b": 0.007843137718737125
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  "vectorPaths": [
+    {
+      "windingRule": "NONZERO",
+      "data": "M 0 2 C 0 0.8954305648803711 0.8954305648803711 0 2 0 L 10 0 C 11.104569435119629 0 12 0.8954305648803711 12 2 L 12 14.995786666870117 C 12 15.886691093444824 10.922858238220215 16.332858085632324 10.292893409729004 15.702893257141113 L 7.414211750030518 12.824212074279785 C 6.633163213729858 12.043163537979126 5.366834878921509 12.043164432048798 4.58578634262085 12.824213027954102 L 1.707107663154602 15.702892303466797 C 1.0771428346633911 16.332857131958008 0 15.886691093444824 0 14.995786666870117 L 0 2 Z"
+    }
+  ],
+  "handleMirroring": "NONE",
+  "reactions": [],
+  "playbackSettings": {
+    "autoplay": true,
+    "loop": true,
+    "muted": false
+  },
+  "annotations": [],
+  "type": "VECTOR"
+}
