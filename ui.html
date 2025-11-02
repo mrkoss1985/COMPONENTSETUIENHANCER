@@ -329,10 +329,11 @@
     line-height: 16px;
     color: white;
     border: 1px solid #1E1E1E;
+    border-radius: 2px;
     box-sizing: border-box;
   }
   .varListBtns:hover {
-    border: 1px solid #9747FF;
+    background-color: #332A40;
   }
   .varListBtns:active {
     background-color: #9747FF;
@@ -568,21 +569,14 @@
       const setId = variantlistSection.dataset.sectionId;
       const container = setContainers.get(setId);
       container.classList.remove('active');
-      //showSetDetails(setId);
     }
-
-    // 2️⃣ Показать контейнер (при клике на кнопку)
+    
     function showSetDetails(setId) {
       // Скрываем все
       setContainers.forEach(c => c.classList.remove('active'));      
       // Показываем нужный
       const container = setContainers.get(setId);
       container.classList.add('active');
-      // Если ещё не загружали компоненты - загружаем
-      /*if (!container.dataset.loaded) {
-        container.classList.add('loading');
-        loadSetComponents(setId);
-      }*/
     }
 
 
@@ -701,41 +695,95 @@
 
 
 
-    function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties) {
+    /*function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors) {
       const componentSetId = setId;
       const componentSet = document.querySelector(`[data--set-id="${componentSetId}"]`);
       const component = document.createElement('button');
       component.classList.add("varListBtns");
       component.dataset.id = componentId;
       component.dataset.variantProperties = JSON.stringify(variantProperties);
+      const vectors = vectors;
       const componentSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       componentSVG.setAttribute("width", "24");
       componentSVG.setAttribute("height", "24");
       componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");
-      componentSVG.setAttribute("viewBox", "0 0 12 12");
+      componentSVG.setAttribute("viewBox", "");
       componentSVG.setAttribute("fill", "white");
       const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      componentSVGPath.setAttribute("d", "M4.48092 1.07416C5.19702 0.358052 5.55507 0 6 0C6.44493 0 6.80298 0.358052 7.51908 1.07415L10.9258 4.48092C11.6419 5.19702 12 5.55507 12 6C12 6.44493 11.6419 6.80298 10.9258 7.51908L7.51909 10.9258C6.80298 11.6419 6.44493 12 6 12C5.55507 12 5.19702 11.6419 4.48092 10.9258L1.07416 7.51909C0.358052 6.80298 0 6.44493 0 6C0 5.55507 0.358052 5.19702 1.07415 4.48092L4.48092 1.07416Z");
-      componentSVGPath.setAttribute("fill", "#9747FF");
+      componentSVGPath.setAttribute("d", "");
+      componentSVGPath.setAttribute("fill", "");
       componentSVG.appendChild(componentSVGPath);
       component.appendChild(componentSVG);
       const componentNameRed = componentName.split('=')[1];
-      //let componentNumber = componentNumber;
+      const componentNameSpan = document.createElement("span");
+      componentNameSpan.textContent = componentNameRed;
+      component.appendChild(componentNameSpan);
+      componentSet.appendChild(component);
+    }*/
+
+
+    function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors) {
+      const componentSetId = setId;
+      const componentSet = document.querySelector(`[data--set-id="${componentSetId}"]`);
+      const component = document.createElement('button');
+      component.classList.add("varListBtns");
+      component.dataset.id = componentId;
+      component.dataset.variantProperties = JSON.stringify(variantProperties);
+      
+      // Создаём SVG
+      const componentSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      componentSVG.setAttribute("width", "24");
+      componentSVG.setAttribute("height", "24");
+      componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");      
+      // Если есть векторы, берём размеры из первого для viewBox
+      if (vectors && vectors.length > 0) {
+        const firstVector = vectors[0];
+        const viewBox = `0 0 ${firstVector.width || 24} ${firstVector.height || 24}`;
+        componentSVG.setAttribute("viewBox", viewBox);
+      } else {
+        componentSVG.setAttribute("viewBox", "0 0 24 24");
+      }
+      // Проходим по всем векторам
+      if (vectors && vectors.length > 0) {
+        vectors.forEach(vector => {
+          // Каждый вектор может содержать несколько путей (paths - это массив)
+          if (vector.paths && vector.paths.length > 0) {
+            vector.paths.forEach(pathData => {
+              const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              componentSVGPath.setAttribute("d", pathData);
+              componentSVGPath.setAttribute("fill", vector.color || "#000000");
+              componentSVG.appendChild(componentSVGPath);
+            });
+          }
+        });
+      } else {
+        const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        componentSVGPath.setAttribute("d", "M10.4809 7.07416C11.197 6.35805 11.5551 6 12 6C12.4449 6 12.803 6.35805 13.5191 7.07415L16.9258 10.4809C17.6419 11.197 18 11.5551 18 12C18 12.4449 17.6419 12.803 16.9258 13.5191L13.5191 16.9258C12.803 17.6419 12.4449 18 12 18C11.5551 18 11.197 17.6419 10.4809 16.9258L7.07416 13.5191C6.35805 12.803 6 12.4449 6 12C6 11.5551 6.35805 11.197 7.07415 10.4809L10.4809 7.07416Z");
+        componentSVGPath.setAttribute("fill", "#C5B2DB");
+        componentSVG.appendChild(componentSVGPath);
+      }      
+      component.appendChild(componentSVG);      
+      const componentNameRed = componentName.split('=')[1];
       const componentNameSpan = document.createElement("span");
       componentNameSpan.textContent = componentNameRed;
       component.appendChild(componentNameSpan);
       componentSet.appendChild(component);
     }
 
+
+ 
+
+
+
     // 3️⃣ Загрузить компоненты (один раз)
-    function loadSetComponents(setId) {
+   /* function loadSetComponents(setId) {
       parent.postMessage({
         pluginMessage: { 
           type: 'load-set-components',
           id: setId
         }
       }, '*');
-    }
+    }*/
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
@@ -753,7 +801,9 @@
           const componentName = msg.componentName;
           const componentId = msg.componentId;
           const variantProperties = JSON.parse(msg.variantProperties);
-          addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties);
+          const vectors = msg.vectors;
+          addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors);
+          //console.log(vectors);
           break;
         }
       }
