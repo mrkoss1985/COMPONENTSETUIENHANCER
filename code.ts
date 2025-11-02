@@ -86,6 +86,40 @@ figma.ui.onmessage = async (msg) => {
       break;
     }
 
+    case "load-component": {
+      const componentId = msg.componentId;
+      const component = await figma.getNodeByIdAsync(componentId) as ComponentNode;
+      if (!component) {
+        figma.notify("Cannot find component with id: " + componentId);
+        return;
+      }
+      const variantProperties = msg.variantProperties;
+      (async () => {
+        const selection = figma.currentPage.selection;
+        if (!selection.length || selection.length > 1) {
+          const newInstance = component.createInstance();
+          figma.currentPage.appendChild(newInstance);
+          const viewportCenter = figma.viewport.center;
+          newInstance.x = viewportCenter.x - newInstance.width / 2;
+          newInstance.y = viewportCenter.y - newInstance.height / 2;
+          figma.currentPage.selection = [newInstance];
+          figma.notify(`Instance added`);
+          return;
+        }
+        if (selection.length === 1) {
+          console.log(variantProperties);
+          if (selection[0].type === "INSTANCE") {
+            const instance = selection[0] as InstanceNode;
+            //const oldInstancePropertyNameObj = instance.componentProperties;
+            //console.log(oldInstancePropertyNameObj);
+            instance.setProperties(variantProperties);
+            figma.notify(`Property changed`);
+          }
+        }
+      })();
+        
+    }
+
   }
 };
 

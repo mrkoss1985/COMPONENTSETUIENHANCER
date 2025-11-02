@@ -691,36 +691,7 @@
       return variantlistSection;
     }
 
-
-
-
-
-    /*function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors) {
-      const componentSetId = setId;
-      const componentSet = document.querySelector(`[data--set-id="${componentSetId}"]`);
-      const component = document.createElement('button');
-      component.classList.add("varListBtns");
-      component.dataset.id = componentId;
-      component.dataset.variantProperties = JSON.stringify(variantProperties);
-      const vectors = vectors;
-      const componentSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      componentSVG.setAttribute("width", "24");
-      componentSVG.setAttribute("height", "24");
-      componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");
-      componentSVG.setAttribute("viewBox", "");
-      componentSVG.setAttribute("fill", "white");
-      const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      componentSVGPath.setAttribute("d", "");
-      componentSVGPath.setAttribute("fill", "");
-      componentSVG.appendChild(componentSVGPath);
-      component.appendChild(componentSVG);
-      const componentNameRed = componentName.split('=')[1];
-      const componentNameSpan = document.createElement("span");
-      componentNameSpan.textContent = componentNameRed;
-      component.appendChild(componentNameSpan);
-      componentSet.appendChild(component);
-    }*/
-
+   
 
     function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors) {
       const componentSetId = setId;
@@ -767,6 +738,16 @@
       const componentNameSpan = document.createElement("span");
       componentNameSpan.textContent = componentNameRed;
       component.appendChild(componentNameSpan);
+      component.addEventListener('click', (event) => {
+        const variantProperties = JSON.parse(component.dataset.variantProperties);
+        parent.postMessage({
+          pluginMessage: { 
+            type: 'load-component',
+            componentId: component.dataset.id,
+            variantProperties: variantProperties,
+          }
+        }, '*');
+      });
       componentSet.appendChild(component);
     }
 
@@ -775,15 +756,6 @@
 
 
 
-    // 3️⃣ Загрузить компоненты (один раз)
-   /* function loadSetComponents(setId) {
-      parent.postMessage({
-        pluginMessage: { 
-          type: 'load-set-components',
-          id: setId
-        }
-      }, '*');
-    }*/
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
