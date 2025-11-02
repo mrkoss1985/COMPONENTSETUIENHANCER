@@ -54,10 +54,6 @@
     padding: 12px;
     gap: 12px;
   }
-  /*.setBtnSection.active {
-    display: grid;
-    transition: all 0.3s ease;
-  }*/
   #setCount {
     display: none;
     font-size: 12px;
@@ -178,7 +174,7 @@
     margin: 0;
     padding: 0 0 0 12px;
     height: 40px;
-    width: 380px;
+    width: 400px;
     font-size: 16px;
     font-weight: 400;
     color: #1E1E1E;
@@ -273,8 +269,8 @@
   }
   .vrntLstSctnTtlDivClsBtn {
     display: flex;
-    position: absolute;
-    inset: 0 0 0 440px;
+    position: relative;
+    /*inset: 0 0 0 370px;*/
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -311,11 +307,50 @@
     position: absolute;
     inset: -50px 0 0 0;
     width: 100%;
-    height: min(100vh, fit-content);
-    background-color: #1E1E1E;
-  }
+    height: calc(100% + 54px);
+    background-color: rgb(30, 30, 30);
+  }  
   .variantlistSection.active {
     display: flex;
+  }
+  .varListBtns {
+    display: flex;
+    background-color: #1E1E1E;
+    position: relative;
+    align-items: center;
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 12px 0 12px 0;
+    gap: 12px;
+    height: 24px;
+    width: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: white;
+    border: 1px solid #1E1E1E;
+    box-sizing: border-box;
+  }
+  .varListBtns:hover {
+    border: 1px solid #9747FF;
+  }
+  .varListBtns:active {
+    background-color: #9747FF;
+  }
+  .varListBtns:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .variantlistSectionBtnList {
+    display: grid;
+    position: relative;    
+    background-color: #1E1E1E;
+    grid-template-columns: repeat(2, 1fr);
+    position: relative;
+    width: 100%;
+    height: min(100vh, fit-content);
+    padding: 12px;
+    gap: 12px;
   }
   
 </style>
@@ -492,7 +527,7 @@
     function vrntLstSctnSearchDivSortBtnClick(event, variantlistSection) {
       if (!isAscendingVariantsBtnNames) {
         const sortBtn = event.target;
-        const buttons = Array.from(variantlistSection.querySelectorAll('.ADDCSS'));
+        const buttons = Array.from(variantlistSection.querySelectorAll('.varListBtns'));
         buttons.sort((a, b) => a.textContent.localeCompare(b.textContent));
         buttons.forEach(btn => btn.remove());
         buttons.forEach(btn => variantlistSection.appendChild(btn));
@@ -500,7 +535,7 @@
         sortBtn.textContent = 'A - Z';
       } else {
         const sortBtn = event.target;
-        const buttons = Array.from(variantlistSection.querySelectorAll('.ADDCSS'));
+        const buttons = Array.from(variantlistSection.querySelectorAll('.varListBtns'));
         buttons.sort((a, b) => b.textContent.localeCompare(a.textContent));
         buttons.forEach(btn => btn.remove());
         buttons.forEach(btn => variantlistSection.appendChild(btn));
@@ -530,7 +565,7 @@
     };
 
     function vrntLstSctnTtlDivClsBtnClick(event, variantlistSection) {
-      const setId = variantlistSection.dataset.id;
+      const setId = variantlistSection.dataset.sectionId;
       const container = setContainers.get(setId);
       container.classList.remove('active');
       //showSetDetails(setId);
@@ -550,10 +585,22 @@
       }*/
     }
 
+
+
+    function evntLstnrVrntLstSctnSearchInput(event, variantlistSection) {
+      const searchInput = event.target;
+      const query = searchInput.value.toLowerCase().trim();
+      const buttons = Array.from(variantlistSection.querySelectorAll('button'));
+      buttons.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+    }
+
     
     function createEmptySetContainer(setId, setName) {
       let variantlistSection = document.createElement("section");
-      variantlistSection.dataset.id = setId;
+      variantlistSection.dataset.sectionId = setId;
       variantlistSection.dataset.name = setName;
       variantlistSection.classList.add("variantlistSection");
 
@@ -585,7 +632,8 @@
       vrntLstSctnTtlDivSpan.style.fontSize = "12px";
       vrntLstSctnTtlDivSpan.style.fontWeight = "600";
       vrntLstSctnTtlDivSpan.style.lineHeight = "16px";
-      vrntLstSctnTtlDivSpan.textContent = `Component Set Name - ${setName}`;
+      vrntLstSctnTtlDivSpan.style.width = "388px";
+      vrntLstSctnTtlDivSpan.textContent = `${setName}`;
       vrntLstSctnTtlDiv.appendChild(vrntLstSctnTtlDivSpan);
 
       let vrntLstSctnTtlDivClsBtn = document.createElement("button");
@@ -610,6 +658,7 @@
       vrntLstSctnSrchDiv.classList.add("variantlistSectionSearchDiv");
       let vrntLstSctnBtnList = document.createElement("div");
       vrntLstSctnBtnList.classList.add("variantlistSectionBtnList");
+      vrntLstSctnBtnList.dataset.SetId = setId;
       let vrntLstSctnSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       vrntLstSctnSVG.setAttribute("width", "24");
       vrntLstSctnSVG.setAttribute("height", "24");
@@ -624,7 +673,7 @@
       vrntLstSctnSearchDivSortBtn.classList.add("vrntLstSctnSearchDivSortBtn");
       vrntLstSctnSearchDivSortBtn.textContent = "Sort";
       vrntLstSctnSearchDivSortBtn.addEventListener('click', (event) => {
-        vrntLstSctnSearchDivSortBtnClick(event, variantlistSection);
+        vrntLstSctnSearchDivSortBtnClick(event, vrntLstSctnBtnList);
       });
 
       let vrntLstSctnSearchInput = document.createElement("input");
@@ -634,6 +683,9 @@
       vrntLstSctnSearchInput.autocomplete = "off";
       vrntLstSctnSearchInput.spellcheck = "false";
       vrntLstSctnSearchInput.value = "";
+      vrntLstSctnSearchInput.addEventListener('input', (event) => {
+        evntLstnrVrntLstSctnSearchInput(event, vrntLstSctnBtnList);
+      });
 
       vrntLstSctnSVG.appendChild(vrntLstSctnPath);
       vrntLstSctnSrchDiv.appendChild(vrntLstSctnSVG);
@@ -645,7 +697,35 @@
       return variantlistSection;
     }
 
-    
+
+
+
+
+    function addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties) {
+      const componentSetId = setId;
+      const componentSet = document.querySelector(`[data--set-id="${componentSetId}"]`);
+      const component = document.createElement('button');
+      component.classList.add("varListBtns");
+      component.dataset.id = componentId;
+      component.dataset.variantProperties = JSON.stringify(variantProperties);
+      const componentSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      componentSVG.setAttribute("width", "24");
+      componentSVG.setAttribute("height", "24");
+      componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");
+      componentSVG.setAttribute("viewBox", "0 0 12 12");
+      componentSVG.setAttribute("fill", "white");
+      const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      componentSVGPath.setAttribute("d", "M4.48092 1.07416C5.19702 0.358052 5.55507 0 6 0C6.44493 0 6.80298 0.358052 7.51908 1.07415L10.9258 4.48092C11.6419 5.19702 12 5.55507 12 6C12 6.44493 11.6419 6.80298 10.9258 7.51908L7.51909 10.9258C6.80298 11.6419 6.44493 12 6 12C5.55507 12 5.19702 11.6419 4.48092 10.9258L1.07416 7.51909C0.358052 6.80298 0 6.44493 0 6C0 5.55507 0.358052 5.19702 1.07415 4.48092L4.48092 1.07416Z");
+      componentSVGPath.setAttribute("fill", "#9747FF");
+      componentSVG.appendChild(componentSVGPath);
+      component.appendChild(componentSVG);
+      const componentNameRed = componentName.split('=')[1];
+      //let componentNumber = componentNumber;
+      const componentNameSpan = document.createElement("span");
+      componentNameSpan.textContent = componentNameRed;
+      component.appendChild(componentNameSpan);
+      componentSet.appendChild(component);
+    }
 
     // 3️⃣ Загрузить компоненты (один раз)
     function loadSetComponents(setId) {
@@ -667,10 +747,17 @@
           createSetListBtnsSection(msg);
           break;
         }
-        case "search-result-for-set": {
-
+        case "add-component-to-set": {
+          const setId = msg.componentSetId;
+          const componentNumber = msg.componentNumber;
+          const componentName = msg.componentName;
+          const componentId = msg.componentId;
+          const variantProperties = JSON.parse(msg.variantProperties);
+          addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties);
+          break;
         }
       }
+    }
 
       /*if (msg.type === 'progress') {
         // Обновляем progress bar
@@ -678,7 +765,7 @@
         value = msg.percentage;
         progressText.textContent = `Загрузка ${msg.current} из ${msg.total}...`;
       }*/
-    };
+    
   </script>
 </body>
 </html>

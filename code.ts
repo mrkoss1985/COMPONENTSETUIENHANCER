@@ -3,6 +3,22 @@ figma.showUI(__html__, { width: 500, height: 64 });
 let isPluginUIExpanded = false;
 const processedSets = new Set<string>();
 
+
+function getAllVectors(node: SceneNode): VectorNode[] {
+  let vectors: VectorNode[] = [];
+  // Если это вектор — добавляем
+  if (node.type === "VECTOR") {
+    vectors.push(node as VectorNode);
+  }
+  // Если это контейнер с детьми — рекурсивно проходим по ним
+  if ("children" in node) {
+    for (const child of node.children) {
+      vectors = vectors.concat(getAllVectors(child));
+    }
+  }
+  return vectors;
+}
+
 figma.ui.onmessage = async (msg) => {
   switch (msg.type) {
     case "expandUImessage": {
@@ -39,30 +55,61 @@ figma.ui.onmessage = async (msg) => {
         // 3. Асинхронно отправляем каждый компонент
         const components = node.children;
         console.log(`Sending ${components.length} components for set ${node.name}`);
-        console.log(components);
-        /*for (let i = 0; i < components.length; i++) {
-          const component = components[i];          
-          // Получаем данные компонента
-          //const componentData = await extractComponentData(component);
-          
-          // Отправляем каждый компонент отдельным сообщением
-          figma.ui.postMessage({
-            type: 'add-component-to-set',
-            setId: node.id,
-            componentIndex: i,
-            totalComponents: components.length,
-            data: componentData
-          });
-          
+        //console.log(components);
+        for (let i = 0; i < components.length; i++) {
+          const component = components[i];
+          if (component.type !== 'COMPONENT') {
+            figma.notify(`Не удалось обработать компонент ${component.name} из набора ${node.name}`);
+            return;
+          } else {
+            //console.log(component);
+            //const vrntPrp = component?.variantProperties;
+            let vrntPrp = null;
+            if ("variantProperties" in component) {
+              // @ts-ignore: deprecated API, fallback for old variants
+              vrntPrp = component.variantProperties;
+            }
+            //const cmnntPrp = component.componentPropertyDefinitions;
+            //console.log(cmnntPrp);
+            //console.log(vrntPrp);
+            // Получаем данные компонента
+            //const componentData = await extractComponentData(component);
+
+            /*const componentChild = component.children;
+            for (let i = 0; i < componentChild.length; i++) {
+              const child = componentChild[i];
+              if (child.type === 'VECTOR') {
+                const vector = child;
+                const vectorFill = vector.fills;
+                const vectorFillGeometryPathDataObj = vector.fillGeometry.map(item => item.data);
+                const vectorViewBoxWidth = vector.absoluteBoundingBox?.width;
+                const vectorViewBoxHeight = vector.absoluteBoundingBox?.height;
+              }
+            }*/
+            // Отправляем каждый вектор отдельным сообщением
+            const vectors = getAllVectors(component);
+            console.log(`Sending ${vectors.length} vectors for component ${component.name}`);
+            console.log(vectors);
+            
+            // Отправляем каждый компонент отдельным сообщением
+            figma.ui.postMessage({
+              type: 'add-component-to-set',
+              componentNumber: i,
+              componentSetId: node.id,
+              componentName: component.name,
+              componentId: component.id,
+              variantProperties: JSON.stringify(vrntPrp),
+            });
+          }          
           // Небольшая задержка чтобы UI успевал обрабатывать
           await new Promise(resolve => setTimeout(resolve, 10));
-        }*/
-        
+        }
+      
         // 4. Сигнал о завершении загрузки
-        figma.ui.postMessage({
+        /*figma.ui.postMessage({
           type: 'set-loading-complete',
           setId: node.id
-        });
+        });*/
       }
       break;
     }
