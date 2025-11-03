@@ -32,7 +32,6 @@ figma.ui.onmessage = async (msg) => {
         }
         processedSets.add(node.id);
         const components = node.children;
-        console.log(`Sending ${components.length} components for set ${node.name}`);
         for (let i = 0; i < components.length; i++) {
           const component = components[i];
           if (component.type !== 'COMPONENT') {
@@ -107,11 +106,8 @@ figma.ui.onmessage = async (msg) => {
           return;
         }
         if (selection.length === 1) {
-          console.log(variantProperties);
           if (selection[0].type === "INSTANCE") {
             const instance = selection[0] as InstanceNode;
-            //const oldInstancePropertyNameObj = instance.componentProperties;
-            //console.log(oldInstancePropertyNameObj);
             instance.setProperties(variantProperties);
             figma.notify(`Property changed`);
           }
@@ -124,30 +120,53 @@ figma.ui.onmessage = async (msg) => {
 };
 
 figma.on("run", async () => {
-  figma.notify("Plugin started!", { timeout: 500 });
+  figma.notify("Plugin started!", { timeout: 300 });
   await figma.loadAllPagesAsync();
-  figma.notify("All pages loaded!", { timeout: 500 });
-  figma.notify("Searching for Component sets", { timeout: 500 });
+  figma.notify("All pages loaded!", { timeout: 300 });
   const compSets = figma.root.findAll(node => {
     const isSet = node.type === "COMPONENT_SET";    
     return isSet;
   }) as ComponentSetNode[];
-  figma.notify(`Found ${compSets.length} sets`, { timeout: 500 });
-  try {      
-    //console.log("Маппим данные...");
+  figma.notify(`Found ${compSets.length} sets`, { timeout: 300 });
+  try {
     const simplified = compSets.map(set => ({
       id: set.id,
       name: set.name
-    }));    
-    //console.log("Simplified data:", Object.keys(simplified).length);    
+    }));
     figma.ui.postMessage({ 
       type: "component-sets",
       data: simplified, 
       length: Object.keys(simplified).length
     });
-    console.log("Сообщение отправлено в UI");
   } catch (error) {
     console.error("Ошибка:", error);
     figma.notify("Ошибка: " + error);
+  }
+});
+
+figma.on("selectionchange", async () => {
+  const selection = figma.currentPage.selection;
+  if (!selection.length) {
+    figma.notify("Blank click", { timeout: 300 });
+    return;
+  }
+  if (selection.length === 1) {
+    const selNode = selection[0];
+    if (selNode.type === "INSTANCE") {
+      selNode.getMainComponentAsync().then((maincomponent) => {
+        if (maincomponent) {
+          const parentSet = maincomponent.parent;
+          if (parentSet) {
+            figma.ui.postMessage({
+              type: "parentSetOfSelectedInstance",
+              parentSetId: parentSet.id,
+              parentSetName: parentSet.name
+            });
+          }
+        }
+      })
+    } else {
+      figma.notify(`Selected ${selNode.type}`, { timeout: 300 });
+    }
   }
 });

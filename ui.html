@@ -17,17 +17,12 @@
     align-items: flex-start;
     width: 100%;
     height: 100%;
-    /*overflow-y: scroll; /* скроллбар всегда виден */
-    /*overflow-x: hidden; /* горизонтальный скрыт */
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;    
-    scrollbar-gutter: stable; /* резервирует место под скроллбар */
-    /*overflow: visible;
-    overflow: hidden;*/
+    scrollbar-gutter: stable;
     background-color: #ffffff;
     padding: 0;
-    /*padding-right: 20px;*/
     gap: 0;
     margin: 0;
     font-family: "Inter", sans-serif;
@@ -76,9 +71,7 @@
     height: 24px;
     background-color: transparent;
     cursor: pointer;
-  }
-  /* ----- Переменные для состояний expandUIBtn ----- */
-  /* Все SVG по умолчанию скрыты */
+  }  
   .expandUIBtn .expandUI {
     position: absolute;
     inset: 0;
@@ -86,17 +79,13 @@
     height: 100%;
     display: none;
   }
-  /* --- Состояния для переменной false --- */
   .expandUIBtn:not(.active) .icon-false-default { display: block; }
   .expandUIBtn:not(.active):hover .icon-false-default { display: none; }
   .expandUIBtn:not(.active):hover .icon-false-hover { display: block; }
-
-  /* --- Состояния для переменной true --- */
+ 
   .expandUIBtn.active .icon-true-default { display: block; }
   .expandUIBtn.active:hover .icon-true-default { display: none; }
   .expandUIBtn.active:hover .icon-true-hover { display: block; }
-  /* ----- Переменные для состояний expandUIBtn ----- */
-
   .setListBtns {
     display: flex;
     background-color: white;
@@ -183,6 +172,14 @@
     outline: none;
     text-align: start;
   }
+  .searchInput::placeholder {
+    color: #1E1E1E;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .searchInput:hover::placeholder {
+    color: #BCBCBC;
+  }
   .searchInput:focus {
     box-shadow: inset 0 0 0 2px #9747FF;
   }
@@ -203,6 +200,20 @@
   }
   .vrntLstSctnSearchInput:focus {
     box-shadow: inset 0 0 0 2px #9747FF;
+  }
+  .vrntLstSctnSearchInput::placeholder {
+    color: #FFFFFF;
+  }
+  .vrntLstSctnSearchInput:hover {
+    background-color: white;
+    color: black;
+  }
+  .vrntLstSctnSearchInput:hover::placeholder {
+    color: #BCBCBC;
+  }
+  .vrntLstSctnSearchInput:focus {
+    background-color: white;
+    color: black;
   }
   .setBtnSearchDivSortBtn {
     display: flex;
@@ -270,7 +281,6 @@
   .vrntLstSctnTtlDivClsBtn {
     display: flex;
     position: relative;
-    /*inset: 0 0 0 370px;*/
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -384,7 +394,6 @@
     const progressText = document.getElementById('progressText');
     const setCountInfo = document.getElementById('setCountInfo');
     const setCount = document.getElementById('setCount');
-    // Хранилище контейнеров сетов
     const setContainers = new Map();
     let isPluginUIExpanded = false;
     let isAscendingSetBtnNames = false;    
@@ -392,7 +401,6 @@
     
 
     function createSetListBtnsSection(msg) {
-      //console.log(msg);
       setCountInfo.textContent = `\u00A0${msg.length}`;
       const setDiv = document.createElement("div");
       setDiv.id = "setDiv";
@@ -466,7 +474,6 @@
         setBtnSection.appendChild(btn);
         setBtnSection.appendChild(container);
         setContainers.set(set.id, container);
-        //console.log(setContainers);
       });
       setBtnSearchInput.addEventListener('input', (event) => {
         evntLstnrSetBtnSearchInput(event, setBtnSection);
@@ -572,14 +579,10 @@
     }
     
     function showSetDetails(setId) {
-      // Скрываем все
-      setContainers.forEach(c => c.classList.remove('active'));      
-      // Показываем нужный
+      setContainers.forEach(c => c.classList.remove('active'));
       const container = setContainers.get(setId);
       container.classList.add('active');
     }
-
-
 
     function evntLstnrVrntLstSctnSearchInput(event, variantlistSection) {
       const searchInput = event.target;
@@ -590,7 +593,6 @@
         item.style.display = text.includes(query) ? '' : 'none';
       });
     }
-
     
     function createEmptySetContainer(setId, setName) {
       let variantlistSection = document.createElement("section");
@@ -701,12 +703,10 @@
       component.dataset.id = componentId;
       component.dataset.variantProperties = JSON.stringify(variantProperties);
       
-      // Создаём SVG
       const componentSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       componentSVG.setAttribute("width", "24");
       componentSVG.setAttribute("height", "24");
-      componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");      
-      // Если есть векторы, берём размеры из первого для viewBox
+      componentSVG.setAttribute("style", "background-color: white; padding: 2px; border-radius: 2px;");
       if (vectors && vectors.length > 0) {
         const firstVector = vectors[0];
         const viewBox = `0 0 ${firstVector.width || 24} ${firstVector.height || 24}`;
@@ -714,10 +714,8 @@
       } else {
         componentSVG.setAttribute("viewBox", "0 0 24 24");
       }
-      // Проходим по всем векторам
       if (vectors && vectors.length > 0) {
         vectors.forEach(vector => {
-          // Каждый вектор может содержать несколько путей (paths - это массив)
           if (vector.paths && vector.paths.length > 0) {
             vector.paths.forEach(pathData => {
               const componentSVGPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -736,6 +734,10 @@
       component.appendChild(componentSVG);      
       const componentNameRed = componentName.split('=')[1];
       const componentNameSpan = document.createElement("span");
+      componentNameSpan.style.overflow = 'hidden';
+      componentNameSpan.style.textOverflow = 'ellipsis';
+      componentNameSpan.style.whiteSpace = 'nowrap';
+      componentNameSpan.style.maxWidth = '170px';
       componentNameSpan.textContent = componentNameRed;
       component.appendChild(componentNameSpan);
       component.addEventListener('click', (event) => {
@@ -750,12 +752,6 @@
       });
       componentSet.appendChild(component);
     }
-
-
- 
-
-
-
 
     window.onmessage = (message) => {
       const msg = message.data.pluginMessage;
@@ -775,18 +771,16 @@
           const variantProperties = JSON.parse(msg.variantProperties);
           const vectors = msg.vectors;
           addComponentToSet(setId, componentNumber, componentName, componentId, variantProperties, vectors);
-          //console.log(vectors);
+          break;
+        }
+        case "parentSetOfSelectedInstance": {
+          const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
+          const target = buttons.find(btn => btn.dataset.id === msg.parentSetId);
+          if (target) { target.focus(); };
           break;
         }
       }
     }
-
-      /*if (msg.type === 'progress') {
-        // Обновляем progress bar
-        let value = progressBar.value;
-        value = msg.percentage;
-        progressText.textContent = `Загрузка ${msg.current} из ${msg.total}...`;
-      }*/
     
   </script>
 </body>
