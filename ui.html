@@ -505,7 +505,7 @@
     function evntLstnrSetBtnSearchInput(event, setBtnSection) {
       const searchInput = event.target;
       const query = searchInput.value.toLowerCase().trim();
-      const buttons = Array.from(setBtnSection.querySelectorAll('button'));
+      const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
       buttons.forEach(item => {
         const text = item.textContent.toLowerCase();
         item.style.display = text.includes(query) ? '' : 'none';
@@ -563,7 +563,9 @@
         return;
       }
       btn.focus();
-      showSetDetails(setId)
+      document.body.scrollTo({ top: 0, behavior: 'smooth' });
+      //window.scrollTo({ top: 0, behavior: 'smooth' });
+      showSetDetails(setId);
       parent.postMessage({
         pluginMessage: { 
           type: 'search-node-by-id',
@@ -587,7 +589,7 @@
     function evntLstnrVrntLstSctnSearchInput(event, variantlistSection) {
       const searchInput = event.target;
       const query = searchInput.value.toLowerCase().trim();
-      const buttons = Array.from(variantlistSection.querySelectorAll('button'));
+      const buttons = Array.from(variantlistSection.querySelectorAll('.varListBtns'));
       buttons.forEach(item => {
         const text = item.textContent.toLowerCase();
         item.style.display = text.includes(query) ? '' : 'none';
@@ -776,7 +778,10 @@
         case "parentSetOfSelectedInstance": {
           const buttons = Array.from(setBtnSection.querySelectorAll('.setListBtns'));
           const target = buttons.find(btn => btn.dataset.id === msg.parentSetId);
-          if (target) { target.focus(); };
+          const isAnyVariantListActive = document.querySelector('.variantlistSection.active');
+          if (target && !isAnyVariantListActive) {
+            target.focus();
+          }
           break;
         }
       }
