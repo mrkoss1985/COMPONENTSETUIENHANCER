@@ -45,19 +45,20 @@ figma.ui.onmessage = async (msg) => {
             }
             const vectors = [];          
             const componentChild = component.children;
-            for (let j = 0; j < componentChild.length; j++) {
+            
+            /*for (let j = 0; j < componentChild.length; j++) {
               const child = componentChild[j];
-              if (child.type === 'VECTOR') {
+              if (child.type === 'VECTOR' || child.type === 'BOOLEAN_OPERATION') {
                 const vector = child;
-                const vectorFills = vector.fills;              
+                const vectorFills = vector.fills;
                 let hexColor = null;
                 if (Array.isArray(vectorFills) && vectorFills.length > 0) {
-                  const firstFill = vectorFills[0];                  
+                  const firstFill = vectorFills[0];
                   if (firstFill.type === 'SOLID' && firstFill.color) {
                     const { r, g, b } = firstFill.color;
                     hexColor = rgbToHex(r, g, b);
                   }
-                }              
+                }
                 const vectorFillGeometryPathDataObj = vector.fillGeometry.map(item => item.data);
                 const vectorViewBoxWidth = vector.absoluteBoundingBox?.width;
                 const vectorViewBoxHeight = vector.absoluteBoundingBox?.height;
@@ -68,7 +69,62 @@ figma.ui.onmessage = async (msg) => {
                   color: hexColor
                 });
               }
+            }*/
+
+            for (let j = 0; j < componentChild.length; j++) {
+              const child = componentChild[j];
+              
+              if (
+                child.type === 'VECTOR' ||
+                child.type === 'BOOLEAN_OPERATION' ||
+                child.type === 'ELLIPSE' ||
+                child.type === 'POLYGON' ||
+                child.type === 'STAR' ||
+                child.type === 'RECTANGLE'
+              ) {
+                const shape = child;
+                const fillGeometry = Array.isArray(shape.fillGeometry) ? shape.fillGeometry : [];
+                const strokeGeometry = Array.isArray(shape.strokeGeometry) ? shape.strokeGeometry : [];
+                const fillPaths = fillGeometry
+                  .filter(item => item && typeof item.data === 'string' && item.data.trim() !== '')
+                  .map(item => item.data);
+                const strokePaths = strokeGeometry
+                  .filter(item => item && typeof item.data === 'string' && item.data.trim() !== '')
+                  .map(item => item.data);
+                const allPaths = [...fillPaths, ...strokePaths];
+                if (allPaths.length === 0) {
+                  continue;
+                }
+                let hexColor = null;
+                const shapeFills = shape.fills;
+                if (Array.isArray(shapeFills) && shapeFills.length > 0) {
+                  const firstFill = shapeFills[0];
+                  if (firstFill.type === 'SOLID' && firstFill.color) {
+                    const { r, g, b } = firstFill.color;
+                    hexColor = rgbToHex(r, g, b);
+                  }
+                }
+                if (!hexColor) {
+                  const shapeStrokes = shape.strokes;
+                  if (Array.isArray(shapeStrokes) && shapeStrokes.length > 0) {
+                    const firstStroke = shapeStrokes[0];
+                    if (firstStroke.type === 'SOLID' && firstStroke.color) {
+                      const { r, g, b } = firstStroke.color;
+                      hexColor = rgbToHex(r, g, b);
+                    }
+                  }
+                }
+                const vectorViewBoxWidth = shape.absoluteBoundingBox?.width;
+                const vectorViewBoxHeight = shape.absoluteBoundingBox?.height;                
+                vectors.push({
+                  paths: allPaths,
+                  width: vectorViewBoxWidth,
+                  height: vectorViewBoxHeight,
+                  color: hexColor
+                });
+              }
             }
+
             figma.ui.postMessage({
               type: 'add-component-to-set',
               componentNumber: i,
